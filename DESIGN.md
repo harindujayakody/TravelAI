@@ -111,7 +111,7 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 - **Side menu:** the main pages, the open trip's pages, Settings and About.
 
 ### Pictures
-- **3D objects** are in `assets/objects` and listed in `src/objects.tsx`. They were cut out of the prototype.
+- **3D objects** are in `assets/objects` and listed in `src/objects.tsx`. The calculator, map, fuel pump and pin are fuzzy characters supplied by the owner. The others were cut out of the prototype.
 - **Place photos** are real and credited on the About page. A place without a photo shows an object, never a scene of a different place.
 
 ### Motion

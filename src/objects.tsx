@@ -34,7 +34,7 @@ export const Thing = ({ name, size, height = size }: { name: ObjectName; size: n
   <Image source={pictures[name]} resizeMode="contain" accessible={false} style={{ width: size, height }} />
 );
 
-const byKind: Record<Place['kind'], ObjectName> = { nature: 'backpack', beach: 'suitcase', wildlife: 'binoculars', history: 'map', town: 'pin' };
+const byKind: Record<Place['kind'], ObjectName> = { nature: 'backpack', beach: 'pin', wildlife: 'binoculars', history: 'map', town: 'pin' };
 /** Three places have a scene of their own. The rest get an object for their kind, never another place's scene. */
 export function objectFor(place?: Place): ObjectName {
   if (!place) return 'suitcase';
