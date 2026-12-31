@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { boundsOf, MAP_STYLE, SRI_LANKA } from '@/lib/maps';
 import type { PlaceMapProps } from '@/place-map';
 import { t } from '@/strings';
-import { color, type } from '@/theme';
+import { color, radius, type } from '@/theme';
 
 const padding = { top: 56, right: 40, bottom: 72, left: 40 }; // clear of the buttons and the map credit
 
@@ -35,7 +35,7 @@ export function PlaceMap({ shown, picked, onPick }: PlaceMapProps) {
     if (!map) return;
     const pins = shown.map((p) => {
       const on = p.id === picked;
-      const pin = new maplibregl.Marker({ color: on ? color.action : color.violet, scale: on ? 1.3 : 1 }).setLngLat([p.lng, p.lat]).addTo(map);
+      const pin = new maplibregl.Marker({ color: on ? color.warn : color.cobalt, scale: on ? 1.3 : 1 }).setLngLat([p.lng, p.lat]).addTo(map);
       const el = pin.getElement();
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `${p.name}, ${p.area}`);
@@ -54,7 +54,7 @@ export function PlaceMap({ shown, picked, onPick }: PlaceMapProps) {
 
   return (
     <View>
-      <div ref={box} style={{ height: 440, borderRadius: 26, overflow: 'hidden' }} />
+      <div ref={box} style={{ height: 420, borderRadius: radius.card, overflow: 'hidden' }} />
       {failed ? <Text accessibilityRole="alert" style={[type.body, { color: color.warn }]}>{t.places.mapFailed}</Text> : null}
     </View>
   );

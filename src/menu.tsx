@@ -1,18 +1,17 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { type Href, router } from 'expo-router';
 import { type ComponentRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Buddy, type BuddyName, Guide, Scene, sceneFor, sceneTone } from '@/art';
-import { placeById } from '@/data/places';
-import { countdown, formatDates } from '@/lib/dates';
+import { nextTrip } from '@/lib/dates';
 import { cloud } from '@/lib/supabase';
-import { Bob, glide } from '@/motion';
+import { Arrive, glide, Touch } from '@/motion';
+import { type ObjectName, Thing } from '@/objects';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
-import { BarSpace } from '@/tab-bar';
-import { color, radius, space, type Tone, tones, type } from '@/theme';
-import { BackButton, Badge, type IconName, PhoneOnly, Problem, RoundButton, s, useReload } from '@/ui';
+import { AppBar, useBarSpace, useOpenTrip } from '@/tab-bar';
+import { color, font, radius, space, type } from '@/theme';
+import { goBack, Icon, type IconName, initials, PhoneOnly, Problem, s, useReload } from '@/ui';
 
 const OpenMenu = createContext(() => {});
 
@@ -43,7 +42,10 @@ export function MenuProvider({ children }: { children: ReactNode }) {
 
   return (
     <OpenMenu.Provider value={show}>
-      <BlurTargetView ref={page} style={s.fill} aria-hidden={open} importantForAccessibility={open ? 'no-hide-descendants' : 'auto'}>{children}</BlurTargetView>
+      <BlurTargetView ref={page} style={s.fill} aria-hidden={open} importantForAccessibility={open ? 'no-hide-descendants' : 'auto'}>
+        {children}
+        <AppBar />
+      </BlurTargetView>
       {open ? (
         <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
           <Animated.View style={[StyleSheet.absoluteFill, { opacity: slide }]}>
@@ -57,99 +59,111 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function MenuButton() {
-  return <RoundButton icon="menu" label={t.menu.open} onPress={useContext(OpenMenu)} />;
-}
-
 function Drawer({ slide, hide }: { slide: Animated.Value; hide: (then?: () => void) => void }) {
   const { trips } = useStore();
   const name = useMyName();
   const { top, bottom } = useSafeAreaInsets();
-  const size = Math.min(useWindowDimensions().width * 0.84, 350);
-  const go = (href: Href) => () => hide(() => {
-    router.dismissTo('/');
-    if (href !== '/') router.navigate(href);
-  });
+  const size = Math.min(useWindowDimensions().width * 0.82, 340);
+  const openTrip = useOpenTrip();
+  const trip = trips?.find((x) => x.id === openTrip) ?? nextTrip(trips ?? []) ?? trips?.[0];
+  const go = (href: Href) => () => hide(() => router.dismissTo(href));
   let order = 0;
   /** Rows arrive one after the other, a little behind the drawer. */
-  const row = (key: string, picture: ReactNode, label: string, href: Href, detail?: string) => {
-    const from = -40 - 26 * Math.min(order++, 9);
+  const row = (icon: IconName, label: string, href: Href) => {
+    const from = -30 - 22 * Math.min(order++, 9);
     return (
-      <Animated.View key={key} style={{ transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }}>
-        <Pressable accessibilityRole="button" onPress={go(href)} style={({ pressed }) => [local.row, pressed && local.rowOn]}>
-          {picture}
-          <View style={s.fill}>
-            <Text numberOfLines={1} style={type.label}>{label}</Text>
-            {detail ? <Text numberOfLines={1} style={type.small}>{detail}</Text> : null}
-          </View>
-        </Pressable>
+      <Animated.View key={label} style={{ transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }] }}>
+        <Touch accessibilityRole="button" onPress={go(href)} style={[s.row, local.item]}>
+          <Icon name={icon} tint={color.cobalt} />
+          <Text numberOfLines={1} style={[type.label, s.fill]}>{label}</Text>
+          <Icon name="chevron-right" size={20} tint={color.inkSoft} />
+        </Touch>
       </Animated.View>
     );
   };
-  const badge = (icon: IconName, tone: Tone) => <Badge icon={icon} tone={tone} size={42} />;
 
   return (
     <Animated.View style={[local.drawer, { width: size, transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [-size, 0] }) }] }]}>
-      <View style={{ height: 176 + top }}>
-        <Scene name="tea" shape="wide" width={size} height={176 + top} />
-        <View style={[local.close, { top: top + space.s }]}><RoundButton icon="close" label={t.menu.close} onPress={() => hide()} /></View>
-        <Bob style={local.guide}><Guide size={108} /></Bob>
+      <View style={[local.drawerHead, { paddingTop: top + space.s }]}>
+        <View style={local.drawerTop}>
+          <Text style={[type.screen, s.fill, { fontSize: 23, lineHeight: 29 }]}>{t.app.name}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.menu.close} onPress={() => hide()} style={local.close}><Icon name="close" size={26} tint={color.onDark} /></Pressable>
+        </View>
+        <View style={local.drawerTop}>
+          <View style={s.fill}>
+            <Text numberOfLines={1} style={[type.title, s.onDark]}>{name || t.greet.hello}</Text>
+            <Text style={[type.small, s.onDark]}>{t.trips.count(trips?.length ?? 0)}</Text>
+          </View>
+          <Thing name="plane" size={118} height={62} />
+        </View>
       </View>
-      <View style={local.sheet}>
-        <ScrollView contentContainerStyle={{ padding: space.m, paddingTop: space.l, paddingBottom: bottom + space.xl }}>
-          <Text style={[type.headline, local.hello]}>{name ? t.menu.hello(name) : t.menu.helloYou}</Text>
-          {row('home', badge('home-variant', 'coral'), t.nav.home, '/')}
-          {row('trips', badge('bag-suitcase', 'lilac'), t.nav.trips, '/trips')}
-          {row('explore', badge('compass', 'sky'), t.nav.explore, '/explore')}
-          <Text accessibilityRole="header" style={[type.small, local.group]}>{t.tools.title}</Text>
-          {row('fuel', badge('gas-station', 'sun'), t.tools.fuel, '/tool/fuel')}
-          {row('split', badge('hand-coin', 'leaf'), t.tools.split, '/tool/split')}
-          {row('distance', badge('map-marker-distance', 'sky'), t.tools.distance, '/tool/distance')}
-          {trips?.length ? <Text accessibilityRole="header" style={[type.small, local.group]}>{t.menu.trips}</Text> : null}
-          {trips?.map((trip) => {
-            const scene = sceneFor(placeById[trip.photoId]);
-            return row(trip.id, <View style={[local.thumb, { backgroundColor: tones[sceneTone[scene]].bg }]}><Scene name={scene} width={42} height={42} /></View>, trip.name, `/trip/${trip.id}`, countdown(trip.dates) || formatDates(trip.dates));
-          })}
-          <View style={local.rule} />
-          {cloud ? row('account', badge('account-circle', 'lilac'), t.account.open, '/account') : null}
-          {row('settings', badge('cog', 'lilac'), t.settings.title, '/settings')}
-          <Image source={require('../assets/TravelAI-Brand-Kit/logos/travelai-lockup-horizontal.png')} style={local.logo} accessibilityLabel={t.app.name} />
-        </ScrollView>
-      </View>
+      <ScrollView contentContainerStyle={{ gap: 8, padding: space.m, paddingBottom: bottom + space.xl }}>
+        {row('home-outline', t.nav.home, '/')}
+        {row('bag-suitcase-outline', t.trips.title, '/trips')}
+        {row('compass-outline', t.nav.explore, '/explore')}
+        {row('view-grid-outline', t.nav.tools, '/tools')}
+        {trip ? (
+          <>
+            <Text accessibilityRole="header" numberOfLines={1} style={[type.field, local.group]}>{trip.name}</Text>
+            {row('map-marker-path', t.tabs.tour, `/trip/${trip.id}`)}
+            {row('account-multiple-outline', t.tabs.people, `/trip/${trip.id}/people`)}
+            {row('wallet-outline', t.tabs.money, `/trip/${trip.id}/money`)}
+            {row('bag-personal-outline', t.tabs.packing, `/trip/${trip.id}/packing`)}
+            {row('dots-grid', t.more.title, `/trip/${trip.id}/more`)}
+            <View style={{ height: space.s }} />
+          </>
+        ) : null}
+        {cloud ? row('account-circle-outline', t.account.title, '/account') : null}
+        {row('cog-outline', t.settings.title, '/settings')}
+        {row('navigation-variant-outline', t.about.title, '/about')}
+      </ScrollView>
     </Animated.View>
+  );
+}
+
+/** Menu, name and initials, in the same place on every page. The page title takes the middle once it has scrolled away. */
+export function Header({ small, title }: { small?: Animated.AnimatedInterpolation<number>; title?: string }) {
+  const { top } = useSafeAreaInsets();
+  const name = useMyName();
+  return (
+    <View style={[local.header, { paddingTop: top + space.s }]}>
+      <Touch accessibilityRole="button" accessibilityLabel={t.menu.open} onPress={useContext(OpenMenu)} style={local.burger}><Icon name="menu" size={24} tint={color.onDark} /></Touch>
+      <View style={s.fill}>
+        <Animated.View style={[local.word, small && { opacity: small.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+          <Icon name="navigation" size={22} tint={color.onDark} />
+          <Text allowFontScaling={false} style={[type.screen, local.wordText]}>{t.app.name}</Text>
+        </Animated.View>
+        {small ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, local.word]}><Animated.Text numberOfLines={1} aria-hidden importantForAccessibility="no" style={[type.title, s.onDark, { opacity: small }]}>{title}</Animated.Text></View> : null}
+      </View>
+      <Touch accessibilityRole="button" accessibilityLabel={t.settings.title} onPress={() => router.navigate('/settings')} style={local.me}>
+        {name ? <Text allowFontScaling={false} style={[type.value, { fontFamily: font.bold }]}>{initials(name)}</Text> : <Icon name="account-outline" />}
+      </Touch>
+    </View>
   );
 }
 
 type ScreenProps = {
   title: string;
   subtitle?: string;
-  tone: Tone;
-  buddy?: BuddyName;
-  /** Sits in the coloured area, under the title. */
-  band?: ReactNode;
-  /** Main pages open the menu where other pages go back. */
+  object?: ObjectName;
+  /** Main pages have no page to go back to. */
   main?: boolean;
   onBack?: () => void;
+  /** Stays above the bottom bar while the page scrolls. */
+  action?: ReactNode;
   phoneOnly?: boolean;
   children: ReactNode;
 };
 
-/** A coloured top with a character, and a white sheet that slides over it. */
-export function Screen({ title, subtitle, tone, buddy, band, main, onBack, phoneOnly, children }: ScreenProps) {
-  const { top, bottom } = useSafeAreaInsets();
-  const bar = useContext(BarSpace);
+/** A cobalt top with an object, and a pale sheet that slides over it. */
+export function Screen({ title, subtitle, object, main, onBack = goBack, action, phoneOnly, children }: ScreenProps) {
+  const bar = useBarSpace();
   const reload = useReload();
   const scroll = useRef(new Animated.Value(0)).current;
-  const { bg, deep } = tones[tone];
-  // The small title takes over once the big one has scrolled away.
-  const small = scroll.interpolate({ inputRange: [34, 74], outputRange: [0, 1], extrapolate: 'clamp' });
+  const small = scroll.interpolate({ inputRange: [38, 78], outputRange: [0, 1], extrapolate: 'clamp' });
   return (
-    <View style={[s.page, { backgroundColor: bg }]}>
-      <View style={[local.top, { paddingTop: top + space.s }]}>
-        {main ? <MenuButton /> : <BackButton onPress={onBack} />}
-        <Animated.Text numberOfLines={1} aria-hidden importantForAccessibility="no" style={[type.label, local.small, { opacity: small }]}>{title}</Animated.Text>
-        {main ? <View style={{ width: 48 }} /> : <MenuButton />}
-      </View>
+    <View style={[s.page, { backgroundColor: color.cobalt }]}>
+      <Header small={small} title={title} />
       <Animated.ScrollView
         refreshControl={reload}
         keyboardShouldPersistTaps="handled"
@@ -159,43 +173,47 @@ export function Screen({ title, subtitle, tone, buddy, band, main, onBack, phone
         contentContainerStyle={local.grow}
       >
         <View style={[s.column, local.head]}>
-          <View style={s.fill}>
-            <Text accessibilityRole="header" style={type.hero}>{title}</Text>
-            {subtitle ? <Text numberOfLines={2} style={[type.label, { color: deep }]}>{subtitle}</Text> : null}
+          <View style={[s.fill, { gap: 4 }]}>
+            {main ? null : (
+              <Pressable accessibilityRole="button" onPress={onBack} hitSlop={{ top: 14, bottom: 6, left: 18, right: 18 }} style={({ pressed }) => [local.back, pressed && s.pressed]}>
+                <Icon name="arrow-left" size={18} tint={color.onDark} />
+                <Text style={[type.value, s.onDark]}>{t.app.back}</Text>
+              </Pressable>
+            )}
+            <Text accessibilityRole="header" style={[type.screen, title.length > 16 && { fontSize: 24, lineHeight: 30 }]}>{title}</Text>
+            {subtitle ? <Text numberOfLines={2} style={[type.small, s.onDark]}>{subtitle}</Text> : null}
           </View>
-          {buddy ? <Bob style={local.buddy}><Buddy name={buddy} size={104} /></Bob> : null}
+          {object ? <Arrive><Thing name={object} size={118} height={108} /></Arrive> : null}
         </View>
-        {band ? <View style={[s.column, local.band]}>{band}</View> : null}
         <View style={local.body}>
-          <View style={[s.column, local.content, { paddingBottom: bar + bottom + space.xl }]}>
+          <View style={[s.column, local.content, { paddingBottom: action ? space.l : bar }]}>
             <Problem />
             {phoneOnly ? <PhoneOnly /> : null}
             {children}
           </View>
         </View>
       </Animated.ScrollView>
+      {action ? <View style={[local.foot, { paddingBottom: bar }]}><View style={s.column}>{action}</View></View> : null}
     </View>
   );
 }
 
 const local = StyleSheet.create({
-  drawer: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden', backgroundColor: color.page, borderTopRightRadius: radius.sheet, borderBottomRightRadius: radius.sheet },
-  sheet: { flex: 1, marginTop: -26, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
-  close: { position: 'absolute', right: space.m },
-  guide: { position: 'absolute', left: space.l, bottom: 18 },
-  hello: { paddingHorizontal: space.s, paddingBottom: space.s },
-  row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.s, paddingVertical: space.xs, borderRadius: 20 },
-  rowOn: { backgroundColor: color.fill },
-  group: { paddingHorizontal: space.s, paddingTop: space.l, paddingBottom: space.xs },
-  thumb: { width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  rule: { height: 1, marginVertical: space.m, marginHorizontal: space.s, backgroundColor: color.line },
-  logo: { width: 143, height: 32, margin: space.s, marginTop: space.l },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingBottom: space.s, zIndex: 1 },
-  small: { flex: 1, textAlign: 'center' },
+  drawer: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden', backgroundColor: color.page },
+  drawerHead: { paddingLeft: space.l + 2, paddingBottom: space.l, backgroundColor: color.cobalt },
+  drawerTop: { flexDirection: 'row', alignItems: 'center', paddingRight: space.s },
+  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  item: { minHeight: 48, paddingVertical: 4, paddingHorizontal: space.l },
+  group: { paddingHorizontal: space.s, paddingTop: space.s },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingBottom: space.xs, backgroundColor: color.cobalt, zIndex: 1 },
+  burger: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.2)' },
+  me: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: color.cobalt, backgroundColor: color.card },
+  word: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  wordText: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
   grow: { flexGrow: 1 },
-  head: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 104, gap: space.s, paddingHorizontal: space.xl - 4, paddingBottom: space.l },
-  buddy: { marginBottom: -34, marginRight: 4 },
-  band: { paddingHorizontal: space.l, paddingTop: space.m, paddingBottom: space.l + 2 },
+  head: { flexDirection: 'row', alignItems: 'center', minHeight: 122, gap: space.s, paddingLeft: space.l + 2, paddingRight: space.l, paddingTop: 2, paddingBottom: space.m },
+  back: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 },
   body: { flexGrow: 1, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
-  content: { padding: space.l + 2, paddingTop: space.xl, gap: space.l },
+  content: { padding: space.l, paddingTop: space.l + 2, gap: space.l },
+  foot: { paddingHorizontal: space.l, paddingTop: space.s, backgroundColor: color.page },
 });

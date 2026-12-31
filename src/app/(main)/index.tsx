@@ -1,88 +1,75 @@
-import { router, useIsFocused } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Guide } from '@/art';
-import { Idea, NextTrip, PlaceCarousel } from '@/cards';
-import type { Kind } from '@/data/places';
-import { HomeScene } from '@/home-scene';
-import { countdown, dayPart, formatDates, nextTrip } from '@/lib/dates';
-import { MenuButton } from '@/menu';
-import { Bob, Rise } from '@/motion';
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { PlaceCard, useHalf } from '@/cards';
+import { placeById, withPhoto } from '@/data/places';
+import { countdown, formatDates, nextTrip } from '@/lib/dates';
+import { Header } from '@/menu';
+import { Bob, Rise, Touch } from '@/motion';
+import { objectFor, Thing } from '@/objects';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
-import { BAR } from '@/tab-bar';
-import { color, radius, space, tones, type } from '@/theme';
-import { ToolTiles } from '@/tool-tiles';
-import { Button, Chip, Problem, RoundButton, s, Section, useReload } from '@/ui';
+import { useBarSpace } from '@/tab-bar';
+import { color, radius, space, type } from '@/theme';
+import { Problem, s, Section, Tile, useReload } from '@/ui';
 
-const kinds: { value: Kind | 'all'; icon: 'star' | 'image-filter-hdr' | 'beach' | 'elephant' | 'castle' }[] = [
-  { value: 'all', icon: 'star' },
-  { value: 'beach', icon: 'beach' },
-  { value: 'nature', icon: 'image-filter-hdr' },
-  { value: 'wildlife', icon: 'elephant' },
-  { value: 'history', icon: 'castle' },
-];
+// The most recognisable places first.
+const first = ['sigiriya', 'galle', 'mirissa'];
+const shown = [...first.map((id) => placeById[id]), ...withPhoto.filter((p) => !first.includes(p.id))];
 
 export default function Home() {
   const { trips } = useStore();
   const name = useMyName();
   const reload = useReload();
-  const focused = useIsFocused();
-  const { top, bottom } = useSafeAreaInsets();
-  const [kind, setKind] = useState<Kind | 'all'>('all');
-  const part = dayPart(new Date().getHours());
-  const night = part === 'night';
+  const bar = useBarSpace();
+  const half = useHalf();
+  const { width } = useWindowDimensions();
   const next = nextTrip(trips ?? []);
-  const when = next && (countdown(next.dates) || formatDates(next.dates));
-  const hello = t.greet[part];
+  const title = next?.name ?? t.front.firstTitle;
+  const scene = next ? objectFor(placeById[next.photoId]) : 'ella';
+  const art = Math.min(width * 0.53, width - 196, 230); // clear of the dates on small phones
+  const size = title.length <= 8 ? 46 : title.length <= 18 ? 34 : 28;
 
   return (
-    <View style={s.page}>
-      {focused ? <StatusBar style={night ? 'light' : 'dark'} /> : null}
-      <ScrollView refreshControl={reload} showsVerticalScrollIndicator={false}>
-        <HomeScene part={part}>
-          <View style={[local.top, { paddingTop: top + space.s }]}>
-            <MenuButton />
-            <RoundButton icon="cog-outline" label={t.settings.title} onPress={() => router.push('/settings')} />
-          </View>
-          <View style={local.hello}>
-            <Text accessibilityRole="header" numberOfLines={2} style={[type.hero, night && s.onDark]}>{name ? t.greet.named(hello, name) : hello}</Text>
-            <Text numberOfLines={2} style={[type.label, night && s.onDark]}>{next && when ? t.greet.next(next.name, when) : t.greet.none}</Text>
-          </View>
-        </HomeScene>
-        <View style={local.sheet}>
-          <View style={[s.column, local.content, { paddingBottom: BAR + bottom + space.l }]}>
-            <Problem />
+    <View style={[s.page, { backgroundColor: color.cobalt }]}>
+      <Header />
+      <ScrollView refreshControl={reload} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={[s.column, local.hero]}>
+          <Bob style={[local.art, { width: art }]}><Thing name={scene} size={art} height={204} /></Bob>
+          <Text style={[type.title, s.onDark, { fontSize: 21 }]}>{name ? t.greet.named(name) : t.greet.hello}</Text>
+          <View style={{ width: '54%', gap: 6 }}>
+            <Text accessibilityRole="header" numberOfLines={3} style={[type.hero, { fontSize: size, lineHeight: size * 1.13 }]}>{title}</Text>
             {next ? (
-              <Rise><Section title={t.front.next} action={{ label: t.front.all, onPress: () => router.navigate('/trips') }}><NextTrip trip={next} /></Section></Rise>
-            ) : trips ? (
-              <Rise style={local.first}>
-                <View style={local.firstTop}>
-                  <View style={s.fill}>
-                    <Text style={type.headline}>{t.front.firstTitle}</Text>
-                    <Text style={type.body}>{t.front.firstText}</Text>
-                  </View>
-                  <Bob><Guide size={112} /></Bob>
+              <>
+                <Text style={[type.body, s.onDark]}>{formatDates(next.dates) || t.trips.noDates}</Text>
+                <Text style={[type.body, s.onDark]}>{[t.trips.going(next.members.filter((m) => m.status === 'going').length), countdown(next.dates)].filter(Boolean).join(' · ')}</Text>
+              </>
+            ) : trips ? <Text style={[type.body, s.onDark]}>{t.front.firstText}</Text> : <Text style={[type.body, s.onDark]}>{t.trips.loading}</Text>}
+          </View>
+          {trips ? (
+            <Touch accessibilityRole="button" onPress={() => router.push(next ? `/trip/${next.id}` : '/new')} style={local.open}>
+              <Text style={[type.label, { color: color.cobalt }]}>{next ? t.front.view : t.trips.create}</Text>
+            </Touch>
+          ) : null}
+        </View>
+        <View style={local.sheet}>
+          <View style={[s.column, local.content, { paddingBottom: bar }]}>
+            <Problem />
+            <Rise>
+              <Section title={t.tools.title} action={{ label: t.front.allTools, onPress: () => router.navigate('/tools') }}>
+                <View style={local.tools}>
+                  <Tile small object="pump" title={t.tools.fuel} onPress={() => router.push('/tool/fuel')} />
+                  <Tile small object="calculator" title={t.tools.split} onPress={() => router.push('/tool/split')} />
+                  <Tile small object="map" title={t.tools.distance} onPress={() => router.push('/tool/distance')} />
                 </View>
-                <Button kind="main" icon="plus" label={t.trips.create} onPress={() => router.push('/new')} />
-              </Rise>
-            ) : <Text style={type.body}>{t.trips.loading}</Text>}
+              </Section>
+            </Rise>
             <Rise order={1}>
-              <Section title={t.front.tools} action={{ label: t.front.all, onPress: () => router.navigate('/tools') }}>
-                <ToolTiles />
-              </Section>
-            </Rise>
-            <Rise order={2}>
-              <Section title={t.front.popular} action={{ label: t.front.all, onPress: () => router.navigate('/explore') }}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={local.chips} contentContainerStyle={local.chipRow} accessibilityRole="radiogroup" accessibilityLabel={t.places.byKind}>
-                  {kinds.map((k) => <Chip key={k.value} icon={k.icon} label={t.places.kind[k.value]} on={kind === k.value} onPress={() => setKind(k.value)} />)}
+              <Section title={t.front.explore} action={{ label: t.front.all, onPress: () => router.navigate('/explore') }}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={half + space.m} decelerationRate="fast" style={local.strip} contentContainerStyle={local.places}>
+                  {shown.map((p) => <PlaceCard key={p.id} place={p} width={half} height={150} />)}
                 </ScrollView>
-                <PlaceCarousel kind={kind} />
               </Section>
             </Rise>
-            <Idea />
           </View>
         </View>
       </ScrollView>
@@ -91,12 +78,12 @@ export default function Home() {
 }
 
 const local = StyleSheet.create({
-  top: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.l },
-  hello: { paddingHorizontal: space.xl - 4, paddingTop: space.l, gap: 2, maxWidth: 420 },
-  sheet: { marginTop: -32, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
-  content: { padding: space.l + 2, paddingTop: space.m, gap: space.xl },
-  first: { gap: space.l, marginTop: space.m, padding: space.l + 2, borderRadius: radius.card + 4, backgroundColor: tones.lilac.bg },
-  firstTop: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  chips: { marginHorizontal: -(space.l + 2), flexGrow: 0 },
-  chipRow: { gap: space.s, paddingHorizontal: space.l + 2 },
+  hero: { minHeight: 252, paddingHorizontal: space.l + 2, paddingTop: space.s, paddingBottom: space.xl, gap: space.s },
+  art: { position: 'absolute', right: 6, top: 38 },
+  open: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', marginTop: space.s, paddingHorizontal: 32, borderRadius: 24, backgroundColor: color.card },
+  sheet: { flexGrow: 1, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
+  content: { padding: space.l, paddingTop: space.l, gap: space.l },
+  tools: { flexDirection: 'row', gap: 9 },
+  strip: { marginHorizontal: -space.l, flexGrow: 0 },
+  places: { gap: space.m, paddingHorizontal: space.l },
 });

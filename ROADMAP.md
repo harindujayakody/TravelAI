@@ -14,7 +14,7 @@ A free app for friends, families and offices to plan a group trip in Sri Lanka: 
 | Room prices | Typical range with a "checked on" date and a link. No live prices in version 1 |
 | Location data | App owner adds the first 30 to 50 places |
 | Language | English first, with text kept in translation files for Sinhala and Tamil |
-| Theme | See DESIGN.md: drawn Sri Lankan scenes, friendly characters and five colour families. Plain, readable money and attendance screens |
+| Theme | See DESIGN.md: the Cobalt design, with a cobalt header, white cards and 3D travel objects. Plain, readable money and attendance screens |
 
 ## Technology
 
@@ -114,7 +114,7 @@ Example with a made-up price: 300 km at 12 km per litre is 25 litres. At LKR 300
 
 **Status, 31 December 2026:** Google sign-in and Supabase are on hold by choice. Until `.env` has a Supabase address, the app needs no account and saves everything on the phone, so a trip is seen by one person only. The Phase 1 code is written and waits for that address. Phases 2 and 4 work on the phone. Phase 3 has 37 places and a zoomable OpenStreetMap map from OpenFreeMap, which is free with no key but gives no uptime promise; it still needs checked room and ticket prices, and more photos. Trips made on the phone do not move into accounts by themselves, so decide on that before turning accounts on.
 
-**Design update, 31 December 2026:** every page was redesigned (DESIGN.md). New: greetings, a bottom bar, a blurred side menu, Settings, place pages, and tools that work without a trip. The five store screenshots show the old design and must be retaken before listing.
+**Design update, 31 December 2026:** every page now follows the Cobalt prototype (DESIGN.md). A trip has five tabs: Tour, People, Money, Packing and More. Long forms have their own pages. The five store screenshots show an old design and must be retaken before listing.
 
 **Phase 5 so far:** the app is tested on an Android 13 emulator, including offline: trips open and save without internet, and the map shows areas already viewed. The privacy policy (`web/privacy.html`), listing text, icon, banner and five screenshots (`store/`) are drafted. Still needed: the owner's details in the brackets, a web address for the policy, a test on a real phone, a signed release build with the owner's upload key, and the closed test.
 

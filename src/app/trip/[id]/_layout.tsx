@@ -11,7 +11,7 @@ export default function TripLayout() {
   const { trips, failed } = useStore();
   if (!trips?.some((trip) => trip.id === id)) {
     return (
-      <Screen tone="lilac" buddy="bag" title={t.tabs.home}>
+      <Screen object="suitcase" title={t.trips.title}>
         {trips ? <Text style={type.body}>{t.trips.gone}</Text> : failed ? null : <Text style={type.body}>{t.trips.loading}</Text>}
       </Screen>
     );

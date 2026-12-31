@@ -22,7 +22,7 @@ export default function Account() {
   }
 
   return (
-    <Screen tone="lilac" buddy="people" title={t.account.title} subtitle={session?.user.email ?? ''}>
+    <Screen object="people" title={t.account.title} subtitle={session?.user.email ?? ''}>
       {name ? <Text style={type.title}>{name}</Text> : null}
       <Button icon="logout" label={t.account.signOut} onPress={() => supabase.auth.signOut({ scope: 'local' })} />
       <Section title={t.account.remove}>

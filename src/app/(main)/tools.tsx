@@ -1,38 +1,24 @@
 import { router } from 'expo-router';
-import { Text, View } from 'react-native';
-import { Scene, sceneFor } from '@/art';
-import { placeById } from '@/data/places';
-import { formatDates } from '@/lib/dates';
+import { Text } from 'react-native';
 import { Screen } from '@/menu';
-import { Rise, Touch } from '@/motion';
-import { useStore } from '@/store';
+import { Rise } from '@/motion';
 import { t } from '@/strings';
 import { type } from '@/theme';
-import { ToolTiles } from '@/tool-tiles';
-import { Icon, s, Section } from '@/ui';
+import { Card, Row, s } from '@/ui';
 
 export default function Tools() {
-  const { trips } = useStore();
   return (
-    <Screen main tone="sun" buddy="coin" title={t.tools.title} subtitle={t.tools.intro}>
-      <Rise><ToolTiles /></Rise>
-      {trips?.length ? (
-        <Section title={t.tools.inTrip}>
-          <Text style={type.body}>{t.tools.inTripNote}</Text>
-          <View style={s.list}>
-            {trips.map((trip) => (
-              <Touch key={trip.id} accessibilityRole="button" accessibilityLabel={t.trips.open(trip.name)} onPress={() => router.push(`/trip/${trip.id}`)} style={s.row}>
-                <Scene name={sceneFor(placeById[trip.photoId])} width={58} height={52} />
-                <View style={s.fill}>
-                  <Text numberOfLines={1} style={type.label}>{trip.name}</Text>
-                  <Text style={type.small}>{formatDates(trip.dates) || t.trips.noDates}</Text>
-                </View>
-                <Icon name="chevron-right" size={24} />
-              </Touch>
-            ))}
-          </View>
-        </Section>
-      ) : null}
+    <Screen main object="tuktuk" title={t.tools.title} subtitle={t.tools.intro}>
+      <Rise style={s.list}>
+        <Row tall object="pump" label={t.tools.fuel} detail={t.tools.fuelNote} onPress={() => router.push('/tool/fuel')} />
+        <Row tall object="calculator" label={t.tools.split} detail={t.tools.splitNote} onPress={() => router.push('/tool/split')} />
+        <Row tall object="map" label={t.tools.distance} detail={t.tools.distanceNote} onPress={() => router.push('/tool/distance')} />
+        <Row tall object="pin" label={t.tools.map} detail={t.tools.mapNote} onPress={() => router.navigate({ pathname: '/explore', params: { view: 'map' } })} />
+      </Rise>
+      <Card style={{ gap: 4 }}>
+        <Text style={type.label}>{t.tools.friends}</Text>
+        <Text style={type.body}>{t.tools.friendsNote}</Text>
+      </Card>
     </Screen>
   );
 }

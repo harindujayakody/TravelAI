@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
+import { emptyDays } from '@/lib/dates';
 import { smooth } from '@/motion';
 import { type Details, emptyDetails, type Status, type Trip } from '@/data/trips';
 import { cloud, supabase } from '@/lib/supabase';
@@ -155,10 +156,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (cloud) {
         const { data, error } = await supabase.rpc('create_trip', { trip_name: name, trip_dates: dates, my_name: myName });
         if (error) return null;
+        setDetails((all) => ({ ...all, [data]: { ...emptyDetails, days: emptyDays(dates) } }));
         await readCloud();
         return data;
       }
       const id = newId();
+      setDetails((all) => ({ ...all, [id]: { ...emptyDetails, days: emptyDays(dates) } }));
       const me: MemberRow = { ...newMember(myName), user_id: THIS_PHONE, role: 'organiser', status: 'going' };
       setRows((all) => [{ id, name: name.trim(), dates: dates.trim(), photo_id: 'mirissa', members: [me] }, ...(all ?? [])]);
       return id;

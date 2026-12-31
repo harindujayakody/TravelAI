@@ -1,188 +1,133 @@
 ---
 name: TravelAI
-description: A colourful, hand-drawn trip organiser for groups in Sri Lanka
+description: A cobalt, card-based trip organiser with 3D travel objects, for groups in Sri Lanka
 colors:
-  page: "#FFFFFF"
-  fill: "#F4F2F9"
-  line: "#E9E5F2"
-  ink: "#1D1538"
-  ink-soft: "#5C5575"
-  night: "#1A1333"
+  cobalt: "#2852E5"
+  navy: "#0F2047"
+  page: "#EFF3FE"
+  card: "#FFFFFF"
+  ink: "#0F2047"
+  ink-soft: "#526487"
+  track: "#DCE6FF"
   on-dark: "#FFFFFF"
-  on-dark-soft: "#C9C1E4"
-  violet: "#6C39D3"
-  action: "#CF4510"
-  flame: "#FF7A2F"
-  good: "#23733A"
-  warn: "#A8321C"
-  sky-bg: "#DAEFFB"
-  sky-mid: "#79C8F0"
-  sky-deep: "#0D5F90"
-  leaf-bg: "#DDF4DA"
-  leaf-mid: "#7FD18B"
-  leaf-deep: "#23733A"
-  lilac-bg: "#E9E1FF"
-  lilac-mid: "#B79BF5"
-  lilac-deep: "#5B2BBF"
-  sun-bg: "#FFEDB3"
-  sun-mid: "#FFC93C"
-  sun-deep: "#7D5000"
-  coral-bg: "#FFE1DA"
-  coral-mid: "#FF8F78"
-  coral-deep: "#A8321C"
+  on-dark-soft: "#D3DDFB"
+  good: "#13724F"
+  warn: "#AC302D"
 typography:
-  hero: { fontFamily: "Nunito", fontWeight: 900, fontSize: "31px", lineHeight: "37px", letterSpacing: "-0.5px" }
-  headline: { fontFamily: "Nunito", fontWeight: 900, fontSize: "25px", lineHeight: "31px", letterSpacing: "-0.3px" }
-  title: { fontFamily: "Nunito", fontWeight: 900, fontSize: "20px", lineHeight: "26px" }
-  label: { fontFamily: "Nunito", fontWeight: 800, fontSize: "16px", lineHeight: "22px" }
-  body: { fontFamily: "Nunito", fontWeight: 600, fontSize: "16px", lineHeight: "23px" }
-  small: { fontFamily: "Nunito", fontWeight: 600, fontSize: "14px", lineHeight: "19px" }
-  money: { fontFamily: "Nunito", fontWeight: 900, fontSize: "17px", lineHeight: "23px" }
+  hero: { fontFamily: "Inter", fontWeight: 700, fontSize: "46px", lineHeight: "52px", letterSpacing: "-1.5px" }
+  screen: { fontFamily: "Inter", fontWeight: 700, fontSize: "29px", lineHeight: "35px", letterSpacing: "-0.7px" }
+  title: { fontFamily: "Inter", fontWeight: 600, fontSize: "19px", lineHeight: "25px", letterSpacing: "-0.3px" }
+  label: { fontFamily: "Inter", fontWeight: 600, fontSize: "16px", lineHeight: "22px" }
+  body: { fontFamily: "Inter", fontWeight: 400, fontSize: "15px", lineHeight: "23px" }
+  small: { fontFamily: "Inter", fontWeight: 400, fontSize: "14px", lineHeight: "19px" }
+  value: { fontFamily: "Inter", fontWeight: 600, fontSize: "14px", lineHeight: "20px" }
+  money: { fontFamily: "Inter", fontWeight: 700, fontSize: "31px", lineHeight: "39px", letterSpacing: "-0.8px" }
 rounded:
-  field: "18px"
-  row: "22px"
-  card: "26px"
-  sheet: "34px"
+  row: "17px"
+  card: "18px"
+  button: "26px"
+  sheet: "30px"
 spacing:
   xs: "4px"
   s: "8px"
   m: "12px"
-  l: "16px"
+  l: "18px"
   xl: "24px"
   xxl: "32px"
 components:
-  button-main: { backgroundColor: "{colors.action}", textColor: "{colors.on-dark}", typography: "{typography.label}", rounded: "{rounded.card}", padding: "8px 20px", height: "52px" }
-  button-soft: { backgroundColor: "{colors.fill}", textColor: "{colors.ink}", typography: "{typography.label}", rounded: "{rounded.card}", padding: "8px 20px", height: "52px" }
-  chip: { backgroundColor: "{colors.fill}", textColor: "{colors.ink}", rounded: "24px", padding: "0 16px", height: "48px" }
-  chip-selected: { backgroundColor: "{colors.night}", textColor: "{colors.on-dark}", rounded: "24px", padding: "0 16px", height: "48px" }
-  field: { backgroundColor: "{colors.fill}", textColor: "{colors.ink}", rounded: "{rounded.field}", padding: "0 14px", height: "56px" }
-  row: { backgroundColor: "{colors.fill}", rounded: "{rounded.row}", padding: "8px 12px", height: "68px" }
-  card: { backgroundColor: "{colors.page}", rounded: "{rounded.card}", padding: "16px" }
-  tab-bar: { backgroundColor: "{colors.night}", textColor: "{colors.on-dark-soft}", rounded: "36px", height: "72px" }
+  button-main: { backgroundColor: "{colors.cobalt}", textColor: "{colors.on-dark}", typography: "{typography.label}", rounded: "{rounded.button}", height: "52px" }
+  button-white: { backgroundColor: "{colors.card}", textColor: "{colors.cobalt}", typography: "{typography.label}", rounded: "{rounded.button}", height: "52px" }
+  segment: { backgroundColor: "{colors.card}", textColor: "{colors.ink}", rounded: "24px", height: "48px" }
+  segment-selected: { backgroundColor: "{colors.navy}", textColor: "{colors.on-dark}", rounded: "24px", height: "48px" }
+  field: { backgroundColor: "{colors.card}", textColor: "{colors.ink}", rounded: "{rounded.row}", height: "52px" }
+  row: { backgroundColor: "{colors.card}", rounded: "{rounded.row}", height: "58px" }
+  card: { backgroundColor: "{colors.card}", rounded: "{rounded.card}", padding: "18px" }
+  panel: { backgroundColor: "{colors.navy}", textColor: "{colors.on-dark}", typography: "{typography.money}", rounded: "{rounded.card}" }
+  tab-bar: { backgroundColor: "{colors.navy}", textColor: "{colors.on-dark}", rounded: "24px" }
 ---
 
 # Design System: TravelAI
 
-The values live in `src/theme.ts`. If this file and the code disagree, the code is right and this file needs an update.
+This is the Cobalt design, taken from the prototype supplied by the owner. The values live in `src/theme.ts`. If this file and the code disagree, the code is right and this file needs an update.
 
 ## Overview
 
-**Creative North Star: "A picture book of the island"**
-
-Every page opens on a coloured band with a drawn character, and a white sheet with round corners rises over it. Places are small islands that burst out of the top of their cards. The scenes are Sri Lankan: the Nine Arches train, tea hills, a white dagoba, the Sigiriya rock, a fort lighthouse, surf, elephants.
-
-The app is cheerful, but it handles other people's money. Drawings carry the mood, while figures sit on plain surfaces in heavy type.
+Every page has the same frame: a cobalt header with the title and one 3D object, a pale sheet with round corners below it, and white cards on the sheet. The objects bring the colour: a red petrol pump, a yellow tuk-tuk, a green wallet, an orange tag.
 
 **Key characteristics:**
-- White pages, with a different colour for each part of the app
-- Characters with faces, and an elephant guide
-- One orange action on a view, and one dark floating bar
-- Heavy, round Nunito lettering
+- Two strong colours with clear jobs: cobalt for action, navy for totals and the chosen option
+- One 3D object per page header, and objects on tiles and rows
+- Real, credited photos for places
+- One short task per page, with its main button above the bottom bar
 
 ## Colors
 
-Five pastel families share the work, so no single colour takes over.
+- **Cobalt** (`cobalt`): the header, the main button, links and active icons.
+- **Navy** (`navy`): the total panel, the selected option and the bottom bar. Nothing else.
+- **Page** (`page`) and **card** (`card`): the pale sheet and the white cards, rows and fields on it.
+- **Ink** and **soft ink**: text and secondary text.
+- **Track** (`track`): the empty part of a progress bar.
+- **Good** and **warn**: a status word, such as "Going", "Not paid" or a delete action.
 
-### Primary
-- **Ember orange** (`action`): the one main action, the raised plus button, and the notch button on place cards.
-- **Logo violet** (`violet`): the selected tab, a focused field, and text buttons.
-
-### Tones
-Each tone has three steps. `bg` fills a card or band, `mid` fills shapes and progress bars, and `deep` is for text and icons on `bg`.
-
-| Tone | Used for |
-|---|---|
-| Sky | Tour, Explore, Distance, Boarding check |
-| Leaf | Money, payments, Emergency |
-| Lilac | Trips, People, Settings, the AI planner |
-| Sun | Packing, Split a bill, Tools |
-| Coral | Fuel, Notices, money still owed |
-
-### Neutral
-- **Night** (`night`): the bottom bar, selected chips, and the panels for key totals.
-- **Ink** and **soft ink** (`ink`, `ink-soft`): text and secondary text.
-- **Mist** (`fill`): fields, rows and chips. **Line** (`line`): the border of a plain card.
-
-### Named Rules
-**The Many Colours Rule.** Neighbouring tiles never share a tone.
-
-**The Deep Text Rule.** Coloured text on a tone uses that tone's `deep`, never `mid`. Text contrast stays at 4.5:1 or more. `flame` is for drawings only.
+**The Words First Rule.** Colour never carries a meaning alone. "Packed", "Going" and "Not paid" are always written out.
 
 ## Typography
 
-**Font:** Nunito, in three weights. Each weight is its own font family in the app, so never set `fontWeight`.
+**Font:** Inter in three weights. Each weight is its own font family in the app, so never set `fontWeight`. Amounts use equal-width digits.
 
-### Hierarchy
-- **Hero** (900, 31/37): page titles and greetings.
-- **Headline** (900, 25/31): a trip or place name on a large card.
-- **Title** (900, 20/26): section headings.
-- **Label** (800, 16/22): buttons, field names and row names.
-- **Body** (600, 16/23): sentences.
-- **Small** (600, 14/19): dates, notes and hints.
-- **Money** (900, 17/23, equal-width digits): every rupee amount. The total on a dark panel is larger.
+- **Hero:** the trip name on Home. It gets smaller for longer names.
+- **Screen:** page titles. A short subtitle goes below, never a small label above.
+- **Title:** section headings. **Label:** buttons and row names.
+- **Body, small, field, value:** sentences, notes, field names, and amounts or status at the end of a row.
+- **Money:** the total on a navy panel.
 
-### Named Rules
-**The No Kicker Rule.** No small label above a heading. A subtitle goes below it.
+Amounts are written `Rs 1,234`, in whole rupees.
 
 ## Layout
 
-One column, up to 640 wide and centred on larger screens. Page padding is 18, with 16 between blocks and 12 inside a card. Cards and tiles sit two to a row. Large place cards swipe sideways and show the edge of the next one.
+One column, up to 640 wide and centred on larger screens. Side padding is 18. Tiles and place cards sit two to a row, and quick tools three to a row. Touch targets are at least 48 high, except text links beside a heading.
 
-Touch targets are at least 48 high. Pages leave 100 at the bottom so the floating bar never covers the last item. The bar hides while the keyboard is open.
+`useBarSpace` leaves room at the bottom so the bar and the main button never cover the last item. Both hide while typing.
 
 ## Elevation & Depth
 
-Mostly flat. Depth comes from the white sheet over the band, and from drawings that break out of their cards.
-
-### Shadow Vocabulary
-- **Soft lift** (`0 8px 24px rgba(47, 31, 99, 0.10)`): round buttons and the next-trip card.
-- **Bar** (`0 12px 28px rgba(26, 19, 51, 0.32)`): the floating bottom bar only.
-
-The side menu blurs and darkens the page behind it.
-
-## Shapes
-
-Everything is round: 18 for fields, 22 for rows, 26 for cards, 34 for sheets, and full pills for buttons and chips. The signature shape is the arch, used for the round place scenes and the orange notch at the bottom of a place card.
+Flat, with no shadows on cards. Depth comes from the sheet over the header and from the light and shadow inside the 3D objects. The side menu blurs the page behind it.
 
 ## Components
 
-### Buttons
-- **Main:** orange with white text, one per view.
-- **Soft:** mist, for everything else. **White:** the same button on a coloured or mist surface.
-- **Text:** violet, no background, for small links.
-- **States:** a slight shrink with a springy return, 65% opacity while pressed, 40% when disabled.
+All shared parts are in `src/ui.tsx`. Use them before making a new one.
 
-### Chips and segments
-Mist with ink text, and night with white text when selected. The dark thumb of a segment slides to the new choice.
-
-### Cards
-A plain card is white with a 2-wide line border, so fields inside it stay visible. A toned card uses the tone's `bg` and no visible border.
-
-### Fields
-A label above, an icon inside, and mist fill. Focus turns the fill white with a violet border. Errors turn the border red and say what is wrong in words.
+- **Screen** (`src/menu.tsx`): the whole frame. It takes `title`, `subtitle`, `object` and `action` (the main button above the bar).
+- **Button:** `main`, `white` or `danger`. One main button per page. **Soft** is the pale button used on white cards.
+- **Row:** an object, icon or initials, a name, a detail, and a value or arrow. **Tile:** a larger object with a name below it.
+- **Panel:** a navy box with one total that rolls to its new value.
+- **Segments** and **Pill:** choices. The chosen one is navy.
+- **Field:** a label above and a white box. Errors turn the border red and say what is wrong in words.
+- **Confirm:** a delete action that asks first.
 
 ### Navigation
-- **Bottom bar:** a floating night pill, with a violet spot that slides to the chosen tab. The main pages have a raised orange plus for a new trip. A trip has its own five tabs.
-- **Side menu:** slides in from the left with the elephant guide, coloured icons, tools and trips.
+- **Header:** menu, logo and initials, in the same place on every page. A Back link sits above the title on inner pages.
+- **Bottom bar:** Home, Explore, New trip, Trips and Tools. Inside a trip: Tour, People, Money, Packing and More.
+- **Side menu:** the main pages, the open trip's pages, Settings and About.
 
-### Characters and scenes
-All drawn in code in `src/art.tsx`, so they stay sharp and add little to the app size. `Buddy` is an object with a face, `Guide` is the elephant, `Scene` is a place, and `Island` is the map of Sri Lanka with pins. Real photos appear on place pages, with credit.
+### Pictures
+- **3D objects** are in `assets/objects` and listed in `src/objects.tsx`. They were cut out of the prototype.
+- **Place photos** are real and credited on the About page. A place without a photo shows an object, never a scene of a different place.
 
 ### Motion
-Pages slide in from the right, and New trip and place pages rise from the bottom. Content moves up a little as it arrives, totals roll to their new value, and the home train crosses the bridge. Every movement stops when the phone asks for reduced motion.
+Pages slide in, tabs shift, rows rise a little as they arrive, totals roll, and the Home scene floats. Everything stops when the phone asks for reduced motion.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** give a new page its own tone and character through `Screen`.
-- **Do** use the parts in `src/ui.tsx` before making a new one.
-- **Do** put key totals on a night panel with nothing decorative behind the figures.
-- **Do** keep content visible from the first frame. Entrances move it, but never fade it in from nothing.
-- **Do** pair colour with an icon or words, such as a tick and "Paid".
+- **Do** give each page one object that fits its subject.
+- **Do** split a long form into its own page.
+- **Do** keep money figures on a plain navy panel or white row, with nothing behind them.
+- **Do** say when a price or distance is a sample or an estimate.
 
 ### Don't:
-- **Don't** let one colour fill the app.
-- **Don't** place two main buttons side by side. The small notches on place cards are the exception.
-- **Don't** put a mist field on a mist card.
-- **Don't** use `flame` or a `mid` colour for text.
-- **Don't** use emoji as icons, or glows without an offset.
+- **Don't** use navy for decoration.
+- **Don't** put two main buttons on one page.
+- **Don't** add the tuk-tuk object to a white card: its windscreen is tinted for the cobalt header.
+- **Don't** show a made-up scene as if it were a photo.
+- **Don't** use emoji as icons.

@@ -1,38 +1,31 @@
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Buddy, Scene, sceneFor } from '@/art';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Picture } from '@/cards';
 import { placeById } from '@/data/places';
-import type { Status } from '@/data/trips';
-import { countdown, formatDates } from '@/lib/dates';
-import { lkr } from '@/lib/money';
-import { tripSummary } from '@/lib/summary';
-import { MenuButton } from '@/menu';
-import { Bob, reduceMotion, Rise, Touch } from '@/motion';
+import type { Stop } from '@/data/trips';
+import { ai } from '@/lib/ai';
+import { dayTitle, formatDates } from '@/lib/dates';
+import { Screen } from '@/menu';
+import { Rise, Touch } from '@/motion';
+import { objectFor, Thing } from '@/objects';
+import { PlanWithAI } from '@/plan-with-ai';
 import { useStore, useTrip } from '@/store';
 import { t } from '@/strings';
-import { BAR } from '@/tab-bar';
-import { color, radius, space, tones, type } from '@/theme';
-import { shareText } from '@/trip-extras';
-import { Avatars, BackButton, Bar, Button, Card, Icon, Problem, s, Section, Segments, Tile, useReload } from '@/ui';
+import { color, radius, space, type } from '@/theme';
+import { Button, Empty, Icon, Pill, Row, s, Section, TextLink } from '@/ui';
 
-const statusOptions = (['going', 'maybe', 'no'] as Status[]).map((value) => ({ value, label: t.home.status[value] }));
-const HERO = 330;
-
-export default function TripHome() {
-  const { trip, me } = useTrip();
-  const { editMember, refresh } = useStore();
-  const { top, bottom } = useSafeAreaInsets();
-  const reload = useReload();
-  const scroll = useRef(new Animated.Value(0)).current;
-  // The picture moves slower than the page, so the sheet slides over it.
-  const drift = reduceMotion() ? 0 : scroll.interpolate({ inputRange: [-120, 0, HERO], outputRange: [-60, 0, 150], extrapolate: 'clamp' });
-  const paid = trip.collected[me.id] ?? 0;
-  const going = trip.members.filter((m) => m.status === 'going');
-  const shared = trip.items.filter((i) => !i.mine || i.who === me.id);
-  const pinned = trip.notices.find((n) => n.pinned) ?? trip.notices[0];
-  const open = (page: 'people' | 'packing' | 'notices' | 'emergency' | 'edit' | 'board') => () => router.push(`/trip/${trip.id}/${page}`);
+export default function Tour() {
+  const { trip, change } = useTrip();
+  const { refresh } = useStore();
+  // The chosen day is part of the address, so adding a stop can return to its day.
+  const { day: asked } = useLocalSearchParams<{ day?: string }>();
+  const [planning, setPlanning] = useState(false);
+  const count = trip.days.length;
+  const day = Math.min(Math.max(Number(asked) || 1, 1), count);
+  const stops = trip.days[day - 1];
+  const show = (n: number) => router.setParams({ day: String(n) });
+  const params = { id: trip.id, day: String(day) };
 
   useFocusEffect(
     useCallback(() => {
@@ -40,80 +33,53 @@ export default function TripHome() {
     }, [refresh]),
   );
 
+  if (planning) return <PlanWithAI onClose={() => setPlanning(false)} />;
   return (
-    <View style={s.page}>
-      <Animated.ScrollView onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' })} scrollEventThrottle={16} refreshControl={reload} showsVerticalScrollIndicator={false}>
-        <View style={local.frame}>
-          <Animated.View style={{ transform: [{ translateY: drift }] }}><Scene name={sceneFor(placeById[trip.photoId])} shape="wide" width="100%" height={HERO} /></Animated.View>
+    <Screen
+      phoneOnly
+      object="van"
+      title={trip.name}
+      subtitle={formatDates(trip.dates) || t.trips.noDates}
+      onBack={() => router.dismissTo('/')}
+      action={<Button kind="main" label={t.tour.addStop} onPress={() => router.push({ pathname: '/trip/[id]/add', params })} />}
+    >
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={local.strip} contentContainerStyle={local.days} accessibilityRole="radiogroup" accessibilityLabel={t.tour.title}>
+        {trip.days.map((_, i) => <View key={i} style={local.day}><Pill label={t.tour.day(i + 1)} on={day === i + 1} onPress={() => show(i + 1)} /></View>)}
+        <View style={local.day}><Pill role="button" icon="plus" label={t.tour.addDay} on={false} onPress={() => { change((x) => ({ days: [...x.days, []] })); show(count + 1); }} /></View>
+      </ScrollView>
+      <Section title={dayTitle(trip.dates, day - 1) || t.tour.day(day)} action={trip.days.flat().length > 1 ? { label: t.tour.reorder, onPress: () => router.push(`/trip/${trip.id}/order`) } : undefined}>
+        {stops.length === 0 ? <Empty object="map" text={t.tour.empty} /> : null}
+        <View style={s.list}>
+          {stops.map((stop, i) => <Rise key={stop.id} order={i}><StopRow stop={stop} onPress={() => router.push({ pathname: '/trip/[id]/stop', params: { ...params, stop: stop.id } })} /></Rise>)}
         </View>
-        <View style={local.sheet}>
-          <View style={[s.column, local.content, { paddingBottom: BAR + bottom + space.l }]}>
-            <View style={local.words}>
-              {countdown(trip.dates) ? <View style={local.count}><Text style={[type.label, s.onDark]}>{countdown(trip.dates)}</Text></View> : null}
-              <Text accessibilityRole="header" style={[type.hero, local.centre]}>{trip.name}</Text>
-              <Text style={[type.label, local.centre, { color: color.inkSoft }]}>{formatDates(trip.dates) || t.trips.noDates}</Text>
-              {going.length ? <Avatars names={going.map((m) => m.name)} size={40} /> : null}
-            </View>
-            <Problem />
-            <Rise order={1} style={{ gap: space.s }}>
-              <Text style={type.label}>{t.home.coming}</Text>
-              <Segments label={t.home.coming} options={statusOptions} value={me.status} onChange={(status) => editMember(trip.id, me.id, { status })} />
-            </Rise>
-            <Rise order={2}>
-              <Touch accessibilityRole="button" onPress={() => router.navigate(`/trip/${trip.id}/money`)} style={local.money}>
-                <View style={[s.fill, { gap: space.s }]}>
-                  <Text style={type.title}>{t.home.share}</Text>
-                  <Text style={[type.label, { color: tones.leaf.deep }]}>
-                    {trip.due === 0 ? t.home.shareNone : paid >= trip.due ? t.home.sharePaid(lkr(paid)) : t.home.shareLeft(lkr(trip.due - paid), lkr(trip.due))}
-                  </Text>
-                  <Bar tone="leaf" part={trip.due ? paid / trip.due : 0} />
-                </View>
-                <Bob><Buddy name="purse" size={92} /></Bob>
-              </Touch>
-            </Rise>
-            {pinned ? (
-              <Touch accessibilityRole="button" onPress={open('notices')} style={local.notice}>
-                <Icon name="bullhorn" size={24} tint={tones.sun.deep} />
-                <Text numberOfLines={3} style={[type.label, s.fill]}>{pinned.text}</Text>
-                <Icon name="chevron-right" size={22} />
-              </Touch>
-            ) : null}
-            <Rise order={3}>
-              <Section title={t.home.more}>
-                <View style={s.grid}>
-                  <Tile tone="lilac" buddy="people" title={t.home.people} detail={t.home.peopleShort(going.length, trip.members.length)} onPress={open('people')} />
-                  <Tile tone="sun" buddy="bag" title={t.home.packing} detail={t.home.packed(shared.filter((i) => i.packed).length, shared.length)} onPress={open('packing')} />
-                  <Tile tone="coral" buddy="bell" title={t.home.notices} detail={t.home.noticeCount(trip.notices.length)} onPress={open('notices')} />
-                  {me.organiser ? <Tile tone="sky" buddy="bus" title={t.home.board} detail={t.home.boardShort} onPress={open('board')} /> : null}
-                  <Tile tone="leaf" buddy="heart" title={t.home.emergencyShort} detail={trip.emergency.name || trip.emergency.phone || t.home.emergencyNone} onPress={open('emergency')} />
-                  <Tile tone="lilac" buddy="pencil" title={me.organiser ? t.home.editTrip : t.home.leave} detail={me.organiser ? t.home.editShort : ''} onPress={open('edit')} />
-                </View>
-              </Section>
-            </Rise>
-            <Card tone="sky">
-              <Text style={type.title}>{t.home.shareTrip}</Text>
-              <Text style={type.body}>{t.home.shareTripNote}</Text>
-              <Button kind="white" icon="share-variant" label={t.home.shareTrip} onPress={() => shareText(tripSummary(trip))} />
-            </Card>
-          </View>
-        </View>
-      </Animated.ScrollView>
-      <View pointerEvents="box-none" style={[local.top, { top: top + space.s }]}>
-        <BackButton onPress={() => router.dismissTo('/')} />
-        <MenuButton />
+        {!stops.length && count > 1 ? <TextLink tint={color.warn} label={t.tour.removeDay(day)} onPress={() => { show(Math.max(day - 1, 1)); change((x) => ({ days: x.days.filter((_, n) => n !== day - 1) })); }} /> : null}
+      </Section>
+      {stops.length ? <Button label={t.tour.preview} onPress={() => router.push({ pathname: '/trip/[id]/route', params })} /> : null}
+      {ai ? <Row object="plane" label={t.ai.title} detail={t.ai.offer} onPress={() => setPlanning(true)} /> : null}
+    </Screen>
+  );
+}
+
+function StopRow({ stop, onPress }: { stop: Stop; onPress: () => void }) {
+  const place = stop.placeId ? placeById[stop.placeId] : undefined;
+  return (
+    <Touch accessibilityRole="button" onPress={onPress} style={local.stop}>
+      <View style={local.photo}>{place?.photo ? <Picture place={place} height={64} /> : <View style={local.thing}><Thing name={place ? objectFor(place) : 'pin'} size={52} /></View>}</View>
+      <View style={[s.fill, { gap: 2 }]}>
+        {stop.time ? <Text style={[type.value, { color: color.cobalt }]}>{stop.time}</Text> : null}
+        <Text style={type.label}>{stop.name}</Text>
+        {stop.note ? <Text numberOfLines={2} style={type.small}>{stop.note}</Text> : null}
       </View>
-    </View>
+      <Icon name="chevron-right" size={22} tint={color.inkSoft} />
+    </Touch>
   );
 }
 
 const local = StyleSheet.create({
-  top: { position: 'absolute', left: space.l, right: space.l, flexDirection: 'row', justifyContent: 'space-between' },
-  frame: { height: HERO, overflow: 'hidden' },
-  sheet: { marginTop: -56, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
-  content: { padding: space.l + 2, gap: space.l },
-  words: { alignItems: 'center', gap: 6 },
-  centre: { textAlign: 'center' },
-  count: { marginTop: -40, marginBottom: space.s, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 24, borderWidth: 4, borderColor: color.page, backgroundColor: color.violet },
-  money: { flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.l + 2, borderRadius: radius.card, backgroundColor: tones.leaf.bg },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.l, borderRadius: 22, backgroundColor: tones.sun.bg },
+  strip: { marginHorizontal: -space.l, flexGrow: 0 },
+  days: { gap: 6, paddingHorizontal: space.l, flexGrow: 1 },
+  day: { minWidth: 86, flexGrow: 1 },
+  stop: { flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.s, paddingRight: space.m, borderRadius: radius.row, backgroundColor: color.card },
+  photo: { width: 78 },
+  thing: { height: 64, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: color.page },
 });

@@ -1,44 +1,33 @@
 import { StyleSheet } from 'react-native';
 
 export const color = {
-  page: '#FFFFFF',
-  fill: '#F4F2F9', // quiet grey-lilac for fields and tracks
-  ink: '#1D1538',
-  inkSoft: '#5C5575',
-  line: '#E9E5F2',
-  night: '#1A1333', // bottom bar and chosen chips
+  cobalt: '#2852E5', // headers, main buttons, links
+  navy: '#0F2047', // totals, the chosen option and the bottom bar only
+  page: '#EFF3FE',
+  card: '#FFFFFF',
+  ink: '#0F2047',
+  inkSoft: '#526487',
+  track: '#DCE6FF',
   onDark: '#FFFFFF',
-  onDarkSoft: '#C9C1E4',
-  violet: '#6C39D3', // from the logo
-  action: '#CF4510', // white text on it reads at 4.6:1
-  flame: '#FF7A2F', // decoration only
-  good: '#23733A',
-  warn: '#A8321C',
+  onDarkSoft: '#D3DDFB',
+  good: '#13724F',
+  warn: '#AC302D',
 };
-
-/** Each part of the app has its own colour. `deep` is safe for text on `bg`. */
-export const tones = {
-  sky: { bg: '#DAEFFB', mid: '#79C8F0', deep: '#0D5F90' },
-  leaf: { bg: '#DDF4DA', mid: '#7FD18B', deep: '#23733A' },
-  lilac: { bg: '#E9E1FF', mid: '#B79BF5', deep: '#5B2BBF' },
-  sun: { bg: '#FFEDB3', mid: '#FFC93C', deep: '#7D5000' },
-  coral: { bg: '#FFE1DA', mid: '#FF8F78', deep: '#A8321C' },
-};
-export type Tone = keyof typeof tones;
 
 /** Each weight is its own family, so never add fontWeight. */
-export const font = { regular: 'Nunito_600SemiBold', bold: 'Nunito_800ExtraBold', black: 'Nunito_900Black' };
+export const font = { regular: 'Inter_400Regular', semi: 'Inter_600SemiBold', bold: 'Inter_700Bold' };
 
-export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
-export const radius = { field: 18, card: 26, sheet: 34 };
-export const shadow = { boxShadow: '0 8px 24px rgba(47, 31, 99, 0.10)' };
+export const space = { xs: 4, s: 8, m: 12, l: 18, xl: 24, xxl: 32 };
+export const radius = { row: 17, card: 18, button: 26, sheet: 30 };
 
 export const type = StyleSheet.create({
-  hero: { fontFamily: font.black, fontSize: 31, lineHeight: 37, letterSpacing: -0.5, color: color.ink },
-  headline: { fontFamily: font.black, fontSize: 25, lineHeight: 31, letterSpacing: -0.3, color: color.ink },
-  title: { fontFamily: font.black, fontSize: 20, lineHeight: 26, color: color.ink },
-  label: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, color: color.ink },
-  body: { fontFamily: font.regular, fontSize: 16, lineHeight: 23, color: color.ink },
+  hero: { fontFamily: font.bold, fontSize: 46, lineHeight: 52, letterSpacing: -1.5, color: color.onDark },
+  screen: { fontFamily: font.bold, fontSize: 29, lineHeight: 35, letterSpacing: -0.7, color: color.onDark },
+  title: { fontFamily: font.semi, fontSize: 19, lineHeight: 25, letterSpacing: -0.3, color: color.ink },
+  label: { fontFamily: font.semi, fontSize: 16, lineHeight: 22, letterSpacing: -0.1, color: color.ink },
+  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 23, color: color.inkSoft },
   small: { fontFamily: font.regular, fontSize: 14, lineHeight: 19, color: color.inkSoft },
-  money: { fontFamily: font.black, fontSize: 17, lineHeight: 23, color: color.ink, fontVariant: ['tabular-nums'] },
+  field: { fontFamily: font.semi, fontSize: 14, lineHeight: 19, color: color.inkSoft },
+  value: { fontFamily: font.semi, fontSize: 14, lineHeight: 20, color: color.ink, fontVariant: ['tabular-nums'] },
+  money: { fontFamily: font.bold, fontSize: 31, lineHeight: 39, letterSpacing: -0.8, color: color.onDark, fontVariant: ['tabular-nums'] },
 });

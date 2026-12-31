@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayCount, formatDates, monthGrid, parseRange, parts, pickDay, today } from '@/lib/dates';
 import { smooth } from '@/motion';
 import { t } from '@/strings';
-import { color, font, space, tones, type } from '@/theme';
-import { Button, Icon, s } from '@/ui';
+import { color, font, radius, space, type } from '@/theme';
+import { Icon, s, Soft } from '@/ui';
 
 /** A field that opens a calendar. Tap the first day, then the last day. */
 export function DateRange({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
@@ -33,18 +33,18 @@ export function DateRange({ label, value, onChange }: { label: string; value: st
 
   return (
     <View style={s.fieldWrap}>
-      <Text style={type.label}>{label}</Text>
+      <Text style={type.field}>{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${formatDates(value) || t.dates.choose}`} accessibilityState={{ expanded: open }} aria-expanded={open} onPress={toggle} style={[s.field, open && s.fieldOn]}>
-        <Icon name="calendar-range" tint={color.violet} />
-        <Text style={[type.body, s.fill, !value && { color: color.inkSoft }]}>{formatDates(value) || t.dates.choose}</Text>
-        <Icon name={open ? 'chevron-up' : 'chevron-down'} tint={color.inkSoft} />
+        <Icon name="calendar-blank-outline" tint={color.cobalt} />
+        <Text style={[type.body, s.fill, { fontSize: 16 }, !!value && { color: color.ink }]}>{formatDates(value) || t.dates.choose}</Text>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} tint={color.cobalt} />
       </Pressable>
       {open ? (
         <View style={local.calendar}>
           <View style={local.head}>
-            <Button kind="white" icon="chevron-left" hint={t.dates.earlier} onPress={() => move(-1)} />
+            <Soft icon="chevron-left" hint={t.dates.earlier} onPress={() => move(-1)} />
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={type.label}>{`${t.dates.months[shown.month]} ${shown.year}`}</Text>
-            <Button kind="white" icon="chevron-right" hint={t.dates.later} onPress={() => move(1)} />
+            <Soft icon="chevron-right" hint={t.dates.later} onPress={() => move(1)} />
           </View>
           <View style={local.grid} accessible={false} importantForAccessibility="no-hide-descendants">
             {t.dates.weekdays.map((d) => <Text key={d} style={[type.small, local.weekday]}>{d}</Text>)}
@@ -61,7 +61,7 @@ export function DateRange({ label, value, onChange }: { label: string; value: st
                   {inside && range.start !== range.end ? <View style={[local.band, first && { left: '50%' }, last && { right: '50%' }]} /> : null}
                   {/* The key makes a new view: Android drops the round corners when a color is added to an old one. */}
                   <View key={end ? 'end' : 'day'} style={[local.day, day === now && local.today, end && local.end]}>
-                    <Text style={[type.body, (end || day === now) && { fontFamily: font.bold }, end && s.onDark]}>{Number(day.slice(8))}</Text>
+                    <Text style={[type.body, { color: color.ink }, (end || day === now) && { fontFamily: font.bold }, end && s.onDark]}>{Number(day.slice(8))}</Text>
                   </View>
                 </Pressable>
               );
@@ -69,8 +69,8 @@ export function DateRange({ label, value, onChange }: { label: string; value: st
           </View>
           <View style={local.foot}>
             <Text accessibilityLiveRegion="polite" style={[type.small, s.fill]}>{!range ? t.dates.pickFirst : choosingEnd ? t.dates.pickLast : t.dates.length(dayCount(range))}</Text>
-            {value ? <Button kind="text" label={t.dates.clear} onPress={() => { setChoosingEnd(false); onChange(''); }} /> : null}
-            <Button kind="text" label={t.dates.done} onPress={toggle} />
+            {value ? <Soft label={t.dates.clear} onPress={() => { setChoosingEnd(false); onChange(''); }} /> : null}
+            <Soft label={t.dates.done} onPress={toggle} />
           </View>
         </View>
       ) : null}
@@ -79,14 +79,14 @@ export function DateRange({ label, value, onChange }: { label: string; value: st
 }
 
 const local = StyleSheet.create({
-  calendar: { padding: space.m, borderRadius: 26, backgroundColor: color.fill },
+  calendar: { padding: space.m, borderRadius: radius.card, backgroundColor: color.card },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   weekday: { width: `${100 / 7}%`, textAlign: 'center' },
   cell: { width: `${100 / 7}%`, height: 48, alignItems: 'center', justifyContent: 'center' },
-  band: { position: 'absolute', top: 4, bottom: 4, left: 0, right: 0, backgroundColor: tones.coral.bg },
+  band: { position: 'absolute', top: 4, bottom: 4, left: 0, right: 0, backgroundColor: color.track },
   day: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 2, borderColor: color.action },
-  end: { backgroundColor: color.action },
+  today: { borderWidth: 2, borderColor: color.cobalt },
+  end: { backgroundColor: color.cobalt },
   foot: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.s },
 });

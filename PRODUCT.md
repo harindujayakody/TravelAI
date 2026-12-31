@@ -22,15 +22,15 @@ One place for a Sri Lankan group trip: local places, collection money, shared ex
 
 | Area | What a person can do |
 |---|---|
-| Home | See a greeting for the time of day, the next trip, the tools, and places to swipe through |
+| Home | See a greeting, the next trip, three quick tools, and places to swipe through |
 | Trips | Create, edit and delete trips, with a picture and calendar dates |
 | Explore | Search and filter 37 places by type and area, as cards or on a map |
 | Place | See a description, the best months, a sample room price range and the location, and start a trip there |
 | People | Add people by name, mark them going, maybe or not going, and count heads when boarding |
-| Money | Plan a budget, record money collected, record expenses, and see who pays whom |
-| Tour | Build a day-by-day tour from the places or your own stops, reorder it, and open the route in Google Maps |
+| Money | See what you owe first, then plan a budget, record money collected and expenses, and see who pays whom |
+| Tour | Build a day-by-day tour, with one day for each trip date, from the places or your own stops. Reorder it, preview the route, and open it in Google Maps |
 | Tools | Work out fuel cost, split a bill, and estimate the distance between two places, with or without a trip |
-| Group extras | Shared and personal packing lists, pinned notices, one emergency contact, and a trip plan to share as a message |
+| Group extras | Shared and personal packing lists, pinned notices, one emergency contact, and a trip plan to check and share as a message |
 | Settings | Set your name and the usual fuel prices |
 
 ## Built but switched off
@@ -50,7 +50,7 @@ One place for a Sri Lankan group trip: local places, collection money, shared ex
 - Full scope and phases: ROADMAP.md
 
 ## Brand Commitments
-Cheerful and Sri Lankan: drawn local scenes, friendly characters and several colours, never a single-colour app. The logo and its violet come from the brand kit. Money and attendance screens stay plain and readable. The visual rules are in DESIGN.md.
+The Cobalt design: a cobalt header, white cards and 3D travel objects, with real photos for places. The name and logo shape come from the brand kit. Money and attendance screens stay plain and readable. The visual rules are in DESIGN.md.
 
 ## Evidence on Hand
 - Room prices and fuel prices in the app are samples, and are labelled that way.

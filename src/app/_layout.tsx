@@ -11,16 +11,16 @@ import { color } from '@/theme';
 
 export default function RootLayout() {
   const [ready, fontError] = useFonts({
-    Nunito_600SemiBold: require('@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf'),
-    Nunito_800ExtraBold: require('@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf'),
-    Nunito_900Black: require('@expo-google-fonts/nunito/900Black/Nunito_900Black.ttf'),
+    Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'),
+    Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'),
+    Inter_700Bold: require('@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf'),
   });
   // Without the font the app still works in the phone's own font.
   if (!ready && !fontError) return null;
   return (
     <PrefsProvider>
       <StoreProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         {/* Android does not make room for the keyboard by itself. On iOS each ScrollView does it. */}
         <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === 'android'} style={{ flex: 1 }}>
           <MenuProvider><Screens /></MenuProvider>

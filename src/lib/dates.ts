@@ -43,6 +43,20 @@ export function countdown(value: string, now = today()): string {
   return t.dates.dayOf(1 - wait, dayCount(range));
 }
 
+/** "Friday, 14 May" for the nth day of a trip, counting from 0. Empty when the dates are free text or the trip is shorter. */
+export function dayTitle(dates: string, index: number): string {
+  const range = parseRange(dates);
+  if (!range || index >= dayCount(range)) return '';
+  const day = new Date(Date.parse(range.start) + index * DAY);
+  return `${t.dates.fullWeekdays[(day.getUTCDay() + 6) % 7]}, ${day.getUTCDate()} ${t.dates.months[day.getUTCMonth()]}`;
+}
+
+/** One empty tour day for each date of a new trip, up to a month. Free text gives one day. */
+export function emptyDays(dates: string): never[][] {
+  const range = parseRange(dates.trim());
+  return Array.from({ length: range ? Math.min(dayCount(range), 31) : 1 }, () => []);
+}
+
 /** The days of a month in weeks from Monday, with null for the gaps. */
 export function monthGrid(year: number, month: number): (string | null)[] {
   const gap = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
@@ -55,19 +69,6 @@ export function monthGrid(year: number, month: number): (string | null)[] {
 export function pickDay(value: string, day: string, choosingEnd: boolean): string {
   const range = parseRange(value);
   return choosingEnd && range && day >= range.start ? `${range.start}/${day}` : `${day}/${day}`;
-}
-
-export type DayPart = 'morning' | 'day' | 'evening' | 'night';
-export function dayPart(hour: number): DayPart {
-  if (hour < 5 || hour >= 20) return 'night';
-  return hour < 12 ? 'morning' : hour < 16 ? 'day' : 'evening';
-}
-
-/** "Dec to Apr" as month numbers from 0, going round the new year when needed. */
-export function monthsOf(best = ''): number[] {
-  const [from, to] = best.split(' to ').map((m) => t.dates.months.findIndex((name) => name.startsWith(m)));
-  if (!best || from < 0 || !(to >= 0)) return [];
-  return Array.from({ length: ((to - from + 12) % 12) + 1 }, (_, i) => (from + i) % 12);
 }
 
 /** The trip that is on now or comes next. Trips without dates come last, and past trips are left out. */

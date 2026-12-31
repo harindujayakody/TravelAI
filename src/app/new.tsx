@@ -1,12 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { sceneFor, sceneTone } from '@/art';
+import { Text } from 'react-native';
+import { Cover } from '@/cards';
 import { placeById } from '@/data/places';
 import { DateRange } from '@/date-range';
 import { Screen } from '@/menu';
 import { usePrefs } from '@/prefs';
-import { ScenePicker } from '@/scene-picker';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
 import { color, type } from '@/theme';
@@ -40,18 +39,21 @@ export default function NewTrip() {
   }
 
   return (
-    <Screen tone={sceneTone[sceneFor(placeById[photoId])]} buddy="bag" title={t.trips.create} subtitle={t.trips.newNote}>
-      <View style={local.gap}>
-        <Text style={type.label}>{t.trips.picture}</Text>
-        <ScenePicker value={photoId} extra={place} onChange={setPhotoId} />
-      </View>
+    <Screen
+      object="calendar"
+      title={t.trips.create}
+      subtitle={t.trips.newNote}
+      action={(
+        <>
+          {error ? <Text accessibilityRole="alert" style={[type.label, { color: color.warn, paddingBottom: 8 }]}>{error}</Text> : null}
+          <Button kind="main" label={t.trips.save} disabled={busy} onPress={create} />
+        </>
+      )}
+    >
+      <Cover value={photoId} extra={place} onChange={setPhotoId} />
       <Field label={t.trips.name} icon="bag-suitcase-outline" placeholder={t.trips.nameHint} value={name} maxLength={80} onChangeText={(text) => { setName(text); setError(undefined); }} />
       <DateRange label={t.trips.dates} value={dates} onChange={setDates} />
       <Field label={t.trips.myName} icon="account-outline" value={myName} maxLength={60} onChangeText={(text) => { setMyName(text); setError(undefined); }} />
-      {error ? <Text accessibilityRole="alert" style={[type.label, { color: color.warn }]}>{error}</Text> : null}
-      <Button kind="main" icon="check" label={t.trips.save} disabled={busy} onPress={create} />
     </Screen>
   );
 }
-
-const local = StyleSheet.create({ gap: { gap: 8 } });

@@ -9,7 +9,7 @@ import { SignInButton } from '@/sign-in-button';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
 import { color, type } from '@/theme';
-import { Button, Chip, Field, s } from '@/ui';
+import { Button, Field, Pill, s } from '@/ui';
 
 type Preview = { trip_id: string; name: string; dates: string; joined: boolean; open_names: { id: string; name: string }[] };
 
@@ -32,7 +32,7 @@ export default function Join() {
   }, [code, userId]);
 
   return (
-    <Screen tone="lilac" buddy="people" title={t.join.title} subtitle={t.app.name}>
+    <Screen object="people" title={t.join.title} subtitle={t.app.name}>
       {!userId ? (
         <>
           <Text style={type.body}>{t.join.signInFirst}</Text>
@@ -69,7 +69,7 @@ function JoinForm({ code, preview }: { code: string; preview: Preview }) {
   return (
     <>
       <View>
-        <Text style={type.headline}>{preview.name}</Text>
+        <Text style={type.title}>{preview.name}</Text>
         {preview.dates ? <Text style={type.body}>{formatDates(preview.dates)}</Text> : null}
       </View>
       {preview.joined ? (
@@ -80,8 +80,8 @@ function JoinForm({ code, preview }: { code: string; preview: Preview }) {
             <>
               <Text style={type.label}>{t.join.whichOne}</Text>
               <View style={s.wrap} accessibilityRole="radiogroup" accessibilityLabel={t.join.whichOne}>
-                {preview.open_names.map((p) => <Chip key={p.id} label={p.name} on={claim === p.id} onPress={() => setClaim(p.id)} />)}
-                <Chip label={t.join.notListed} on={claim === null} onPress={() => setClaim(null)} />
+                {preview.open_names.map((p) => <Pill key={p.id} label={p.name} on={claim === p.id} onPress={() => setClaim(p.id)} />)}
+                <Pill label={t.join.notListed} on={claim === null} onPress={() => setClaim(null)} />
               </View>
             </>
           ) : null}

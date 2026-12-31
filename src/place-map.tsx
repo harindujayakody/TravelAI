@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Place } from '@/data/places';
 import { boundsOf, MAP_STYLE, SRI_LANKA } from '@/lib/maps';
 import { t } from '@/strings';
-import { color, space, tones, type } from '@/theme';
+import { color, radius, space, type } from '@/theme';
 import { Icon, type IconName } from '@/ui';
 
 export type PlaceMapProps = { shown: Place[]; picked?: string | null; onPick: (id: string) => void };
@@ -55,7 +55,7 @@ export function PlaceMap({ shown, picked, onPick }: PlaceMapProps) {
           <Marker key={p.id} id={p.id} lngLat={[p.lng, p.lat]} anchor="bottom" onPress={() => onPick(p.id)}>
             {/* Android never delivers taps to a button inside a Marker, so the Marker handles them. */}
             <View accessible accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.area}`} accessibilityState={{ selected: p.id === picked }} style={local.pin}>
-              <Icon name="map-marker" size={p.id === picked ? 44 : 34} tint={p.id === picked ? color.action : color.violet} />
+              <Icon name="map-marker" size={p.id === picked ? 44 : 34} tint={p.id === picked ? color.warn : color.cobalt} />
             </View>
           </Marker>
         ))}
@@ -73,17 +73,17 @@ export function PlaceMap({ shown, picked, onPick }: PlaceMapProps) {
 function ZoomButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [local.zoomButton, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} size={24} tint={color.violet} />
+      <Icon name={icon} size={24} tint={color.cobalt} />
     </Pressable>
   );
 }
 
 const local = StyleSheet.create({
-  frame: { height: 440, borderRadius: 26, overflow: 'hidden', backgroundColor: color.fill },
+  frame: { height: 420, borderRadius: radius.card, overflow: 'hidden', backgroundColor: color.track },
   map: { flex: 1 },
   pin: { width: 48, height: 48, alignItems: 'center', justifyContent: 'flex-end' },
   zoom: { position: 'absolute', right: space.s, top: space.s, gap: space.s },
-  zoomButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: color.page },
-  credit: { position: 'absolute', left: 0, bottom: 0, right: 48, paddingHorizontal: space.s, paddingVertical: 2, fontSize: 12, lineHeight: 16, color: color.ink, backgroundColor: 'rgba(252, 250, 255, 0.8)' },
-  failed: { position: 'absolute', left: space.m, right: 72, top: space.m, padding: space.m, borderRadius: 18, backgroundColor: tones.coral.bg },
+  zoomButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },
+  credit: { position: 'absolute', left: 0, bottom: 0, right: 48, paddingHorizontal: space.s, paddingVertical: 2, fontSize: 12, lineHeight: 16, color: color.ink, backgroundColor: 'rgba(255, 255, 255, 0.85)' },
+  failed: { position: 'absolute', left: space.m, right: 72, top: space.m, padding: space.m, borderRadius: radius.row, backgroundColor: color.card },
 });

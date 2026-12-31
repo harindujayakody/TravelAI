@@ -36,6 +36,11 @@ export function balances(collected: Record<string, number>, expenses: Expense[])
   return net;
 }
 
+/** What one person has used up: their part of every expense they share. */
+export function shareOf(id: string, expenses: Expense[]) {
+  return sum(expenses.filter((e) => e.sharedBy.includes(id)).map((e) => split(e.amount, e.sharedBy)[id]));
+}
+
 export function settle(net: Record<PayerId, number>): Transfer[] {
   const byId = Object.entries(net).map(([id, amount]) => ({ id, amount }));
   const owing = byId.filter((p) => p.amount < 0).sort((a, b) => a.amount - b.amount);
@@ -73,5 +78,5 @@ export function parseNumber(text: string) {
 }
 
 export function lkr(amount: number) {
-  return 'LKR ' + String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return 'Rs ' + String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }

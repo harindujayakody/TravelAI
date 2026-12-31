@@ -6,12 +6,12 @@ import { type AiError, askForPlan, reportPlan } from '@/lib/ai';
 import { dayCount, parseRange } from '@/lib/dates';
 import { addPlan, type Answers, MAX_DAYS, type Plan, roughKm } from '@/lib/plan';
 import { Screen } from '@/menu';
+import { objectFor, Thing } from '@/objects';
 import { Bob, smooth } from '@/motion';
-import { Guide, Scene, sceneFor } from '@/art';
 import { useTrip } from '@/store';
 import { t } from '@/strings';
-import { color, tones, type } from '@/theme';
-import { Button, Chip, Field, s, Section, Segments } from '@/ui';
+import { color, type } from '@/theme';
+import { Button, Field, Pill, s, Section, Segments, TextLink } from '@/ui';
 
 const kinds = (Object.keys(t.places.kind) as (Kind | 'all')[]).filter((k) => k !== 'all');
 
@@ -68,10 +68,10 @@ export function PlanWithAI({ onClose }: { onClose: () => void }) {
 
   if (waiting) {
     return (
-      <Screen tone="lilac" buddy="route" key="waiting" title={t.ai.title} subtitle={trip.name} onBack={back}>
+      <Screen object="map" key="waiting" title={t.ai.title} subtitle={trip.name} onBack={back}>
         <View accessibilityLiveRegion="polite" style={[s.card, { alignItems: 'center' }]}>
-          <Bob by={14} duration={600}><Guide size={150} /></Bob>
-          <ActivityIndicator size="large" color={color.violet} />
+          <Bob by={14} duration={600}><Thing name="plane" size={170} height={100} /></Bob>
+          <ActivityIndicator size="large" color={color.cobalt} />
           <Text style={[type.label, { textAlign: 'center' }]}>{t.ai.waiting}</Text>
         </View>
         <Button label={t.app.cancel} onPress={back} />
@@ -81,7 +81,7 @@ export function PlanWithAI({ onClose }: { onClose: () => void }) {
 
   if (plan) {
     return (
-      <Screen tone="lilac" buddy="route" key="plan" title={t.ai.yourPlan} subtitle={trip.name} onBack={back}>
+      <Screen object="map" key="plan" title={t.ai.yourPlan} subtitle={trip.name} onBack={back}>
         <Text style={type.body}>{t.ai.check}</Text>
         {plan.days.map((stops, i) => {
           const before = plan.days[i - 1]?.at(-1);
@@ -92,7 +92,7 @@ export function PlanWithAI({ onClose }: { onClose: () => void }) {
               {stops.map(({ id, why }) => (
                 <View key={id} style={s.card}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <Scene name={sceneFor(placeById[id])} width={72} height={64} />
+                    <Thing name={objectFor(placeById[id])} size={56} />
                     <Text style={[type.title, s.fill]}>{placeById[id].name}</Text>
                   </View>
                   <Text style={type.small}>{[placeById[id].area, placeById[id].best && t.places.best(placeById[id].best)].filter(Boolean).join('. ')}</Text>
@@ -105,7 +105,6 @@ export function PlanWithAI({ onClose }: { onClose: () => void }) {
         <Text style={type.small}>{t.ai.addNote}</Text>
         <Button
           kind="main"
-          icon="check"
           label={t.ai.add}
           onPress={() => {
             change((x) => ({ days: addPlan(x.days, plan) }));
@@ -119,29 +118,29 @@ export function PlanWithAI({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Screen tone="lilac" buddy="route" key="form" title={t.ai.title} subtitle={trip.name} onBack={back}>
+    <Screen object="map" key="form" title={t.ai.title} subtitle={trip.name} onBack={back}>
       <Text style={type.body}>{t.ai.intro}</Text>
       {error ? (
-        <View accessibilityRole="alert" style={[s.card, { borderColor: tones.coral.bg, backgroundColor: tones.coral.bg }]}>
-          <Text style={type.body}>{t.ai.errors[error]}</Text>
+        <View accessibilityRole="alert" style={s.card}>
+          <Text style={[type.label, { color: color.warn }]}>{t.ai.errors[error]}</Text>
         </View>
       ) : null}
       <Text style={type.label}>{t.ai.days}</Text>
       <View style={s.wrap} accessibilityRole="radiogroup" accessibilityLabel={t.ai.days}>
-        {Array.from({ length: MAX_DAYS }, (_, i) => i + 1).map((n) => <Chip key={n} label={String(n)} on={days === n} onPress={() => setDays(n)} />)}
+        {Array.from({ length: MAX_DAYS }, (_, i) => i + 1).map((n) => <Pill key={n} label={String(n)} on={days === n} onPress={() => setDays(n)} />)}
       </View>
       <Field label={t.ai.from} placeholder={t.ai.fromHint} value={from} maxLength={60} onChangeText={setFrom} error={needTown ? t.ai.needFrom : undefined} />
       <Text style={type.label}>{t.ai.interests}</Text>
       <View style={s.wrap}>
         {kinds.map((k) => (
-          <Chip key={k} role="checkbox" label={t.places.kind[k]} on={interests.includes(k)} onPress={() => setInterests((all) => (all.includes(k) ? all.filter((x) => x !== k) : [...all, k]))} />
+          <Pill key={k} role="checkbox" label={t.places.kind[k]} on={interests.includes(k)} onPress={() => setInterests((all) => (all.includes(k) ? all.filter((x) => x !== k) : [...all, k]))} />
         ))}
       </View>
       <Text style={type.label}>{t.ai.pace}</Text>
       <Segments label={t.ai.pace} options={[{ value: 'relaxed', label: t.ai.relaxed }, { value: 'full', label: t.ai.full }]} value={pace} onChange={setPace} />
       <Field label={t.ai.note} placeholder={t.ai.noteHint} value={note} maxLength={200} multiline onChangeText={setNote} />
       <Text style={type.small}>{t.ai.sent}</Text>
-      <Button kind="main" icon="creation" label={t.ai.make} onPress={ask} />
+      <Button kind="main" label={t.ai.make} onPress={ask} />
       <Text style={type.small}>{t.ai.limit}</Text>
     </Screen>
   );
@@ -151,13 +150,13 @@ function Report({ plan }: { plan: Plan }) {
   const [state, setState] = useState<'closed' | 'open' | 'busy' | 'failed' | 'sent'>('closed');
   const [reason, setReason] = useState('');
   if (state === 'sent') return <Text accessibilityLiveRegion="polite" style={[type.body, { color: color.good }]}>{t.ai.reported}</Text>;
-  if (state === 'closed') return <Button kind="text" icon="flag-outline" label={t.ai.report} onPress={() => { smooth(); setState('open'); }} />;
+  if (state === 'closed') return <TextLink label={t.ai.report} onPress={() => { smooth(); setState('open'); }} />;
   return (
     <View style={s.card}>
       <Field label={t.ai.reason} placeholder={t.ai.reasonHint} value={reason} maxLength={500} multiline onChangeText={setReason} error={state === 'failed' ? t.ai.reportFailed : undefined} />
       <Text style={type.small}>{t.ai.reportNote}</Text>
       <Button kind="main" label={t.ai.send} disabled={state === 'busy'} onPress={async () => { setState('busy'); setState((await reportPlan(plan, reason.trim())) ? 'sent' : 'failed'); }} />
-      <Button kind="text" label={t.app.cancel} disabled={state === 'busy'} onPress={() => { smooth(); setState('closed'); }} />
+      {state === 'busy' ? null : <TextLink label={t.app.cancel} onPress={() => { smooth(); setState('closed'); }} />}
     </View>
   );
 }

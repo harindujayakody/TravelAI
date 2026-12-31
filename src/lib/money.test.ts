@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { balances, FUND, fuelCost, lkr, parseNumber, settle, split, sum } from './money.ts';
+import { balances, FUND, fuelCost, lkr, parseNumber, settle, shareOf, split, sum } from './money.ts';
 
 test('split adds up to the exact total', () => {
   assert.deepEqual(split(100, ['a', 'b', 'c']), { a: 34, b: 33, c: 33 });
@@ -47,5 +47,13 @@ test('number input and display', () => {
   assert.equal(parseNumber('12,500'), 12500);
   assert.equal(parseNumber('12.5'), 12.5);
   for (const bad of ['', '-5', 'abc', '1.2.3']) assert.ok(Number.isNaN(parseNumber(bad)));
-  assert.equal(lkr(1234567), 'LKR 1,234,567');
+  assert.equal(lkr(1234567), 'Rs 1,234,567');
+});
+
+test("one person's share of the costs", () => {
+  const expenses = [
+    { id: '1', title: 'Van', amount: 100, paidBy: FUND, sharedBy: ['a', 'b', 'c'] },
+    { id: '2', title: 'Tea', amount: 50, paidBy: 'a', sharedBy: ['b'] },
+  ];
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((id) => shareOf(id, expenses)), [34, 83, 33, 0]);
 });

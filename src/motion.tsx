@@ -45,6 +45,16 @@ export function Rise({ order = 0, style, children }: { order?: number; style?: S
   return <Animated.View style={[style, { transform: [{ translateY: y }] }]}>{children}</Animated.View>;
 }
 
+/** Drifts in from the right and settles, as the object at the top of a page does. */
+export function Arrive({ children }: { children: ReactNode }) {
+  const at = useRef(new Animated.Value(still ? 1 : 0)).current;
+  useEffect(() => {
+    spring(at, 1).start();
+  }, [at]);
+  const from = (n: number) => at.interpolate({ inputRange: [0, 1], outputRange: [n, 0] });
+  return <Animated.View style={{ transform: [{ translateX: from(46) }, { rotate: at.interpolate({ inputRange: [0, 1], outputRange: ['10deg', '0deg'] }) }] }}>{children}</Animated.View>;
+}
+
 /** Goes from 0 to 1 again and again. With `back` it returns the same way. */
 export function useLoop(duration: number, back?: boolean, easing = Easing.inOut(Easing.sin)) {
   const value = useRef(new Animated.Value(0)).current;
