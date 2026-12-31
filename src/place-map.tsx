@@ -18,6 +18,7 @@ export function PlaceMap({ shown, picked, onPick, route }: PlaceMapProps) {
   const camera = useRef<CameraRef>(null);
   const zoom = useRef(6);
   const [loaded, setLoaded] = useState(false);
+  const [drawn, setDrawn] = useState(false);
   const [late, setLate] = useState(false);
   const [run, setRun] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -56,6 +57,7 @@ export function PlaceMap({ shown, picked, onPick, route }: PlaceMapProps) {
           zoom.current = e.nativeEvent.zoom;
         }}
         onDidFinishLoadingStyle={() => setLoaded(true)}
+        onDidFinishRenderingMapFully={() => setDrawn(true)}
         onDidFailLoadingMap={() => setLate(true)}
       >
         <Camera ref={camera} initialViewState={{ bounds: area, padding }} maxBounds={SRI_LANKA} minZoom={5} maxZoom={17} />
@@ -67,7 +69,8 @@ export function PlaceMap({ shown, picked, onPick, route }: PlaceMapProps) {
             </View>
           </Marker>
         ))}
-        {drive && loaded ? <Van key={`${order} ${run}`} drive={drive} onEnd={() => setEnded(true)} /> : null}
+        {/* The van waits for the map under it, but not for ever on a slow connection. */}
+        {drive && loaded && (drawn || late) ? <Van key={`${order} ${run}`} drive={drive} onEnd={() => setEnded(true)} /> : null}
       </Map>
       <View style={local.zoom}>
         <ZoomButton icon="plus" label={t.places.zoomIn} onPress={() => camera.current?.zoomTo(zoom.current + 1, { duration: 200 })} />
