@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { PlaceCard, useHalf } from '@/cards';
 import { placeById, withPhoto } from '@/data/places';
 import { countdown, formatDates, nextTrip } from '@/lib/dates';
 import { Header } from '@/menu';
-import { Bob, Rise, Touch } from '@/motion';
+import { Bob, Rise, Touch, useLayers } from '@/motion';
 import { objectFor, Thing } from '@/objects';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
@@ -22,6 +22,7 @@ export default function Home() {
   const reload = useReload();
   const bar = useBarSpace();
   const half = useHalf();
+  const { list, top } = useLayers();
   const { width } = useWindowDimensions();
   const next = nextTrip(trips ?? []);
   const title = next?.name ?? t.front.firstTitle;
@@ -32,8 +33,8 @@ export default function Home() {
   return (
     <View style={[s.page, { backgroundColor: color.cobalt }]}>
       <Header />
-      <ScrollView refreshControl={reload} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={[s.column, local.hero]}>
+      <Animated.ScrollView {...list} refreshControl={reload} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+        <Animated.View style={[s.column, local.hero, top]}>
           <Bob style={[local.art, { width: art }]}><Thing name={scene} size={art} height={204} /></Bob>
           <Text style={[type.title, s.onDark, { fontSize: 21 }]}>{name ? t.greet.named(name) : t.greet.hello}</Text>
           <View style={{ width: '54%', gap: 6 }}>
@@ -50,7 +51,7 @@ export default function Home() {
               <Text style={[type.label, { color: color.cobalt }]}>{next ? t.front.view : t.trips.create}</Text>
             </Touch>
           ) : null}
-        </View>
+        </Animated.View>
         <View style={local.sheet}>
           <View style={[s.column, local.content, { paddingBottom: bar }]}>
             <Problem />
@@ -72,7 +73,7 @@ export default function Home() {
             </Rise>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

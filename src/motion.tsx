@@ -55,6 +55,19 @@ export function Arrive({ children }: { children: ReactNode }) {
   return <Animated.View style={{ transform: [{ translateX: from(46) }, { rotate: at.interpolate({ inputRange: [0, 1], outputRange: ['10deg', '0deg'] }) }] }}>{children}</Animated.View>;
 }
 
+/** For a cobalt top that stays still while the sheet after it slides over it. `list` goes on an Animated.ScrollView, `top` is the style of the top. */
+export function useLayers() {
+  const scroll = useRef(new Animated.Value(0)).current;
+  return {
+    scroll,
+    list: {
+      scrollEventThrottle: 16,
+      onScroll: Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' }),
+    },
+    top: { transform: [{ translateY: scroll.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: 'clamp' }) }] },
+  };
+}
+
 /** Goes from 0 to 1 again and again. With `back` it returns the same way. */
 export function useLoop(duration: number, back?: boolean, easing = Easing.inOut(Easing.sin)) {
   const value = useRef(new Animated.Value(0)).current;

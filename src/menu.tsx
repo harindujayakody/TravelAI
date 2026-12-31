@@ -1,11 +1,11 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { type Href, router } from 'expo-router';
 import { type ComponentRef, createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, BackHandler, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nextTrip } from '@/lib/dates';
 import { cloud } from '@/lib/supabase';
-import { Arrive, glide, Touch } from '@/motion';
+import { Arrive, glide, Touch, useLayers } from '@/motion';
 import { type ObjectName, Thing } from '@/objects';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
@@ -129,11 +129,11 @@ export function Header({ small, title }: { small?: Animated.AnimatedInterpolatio
     <View style={[local.header, { paddingTop: top + space.s }]}>
       <Touch accessibilityRole="button" accessibilityLabel={t.menu.open} onPress={useContext(OpenMenu)} style={local.burger}><Icon name="menu" size={24} tint={color.onDark} /></Touch>
       <View style={s.fill}>
-        <Animated.View style={[local.word, small && { opacity: small.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+        <Animated.View style={[local.word, small && { opacity: small.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
           <Icon name="navigation" size={22} tint={color.onDark} />
           <Text allowFontScaling={false} style={[type.screen, local.wordText]}>{t.app.name}</Text>
         </Animated.View>
-        {small ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, local.word]}><Animated.Text numberOfLines={1} aria-hidden importantForAccessibility="no" style={[type.title, s.onDark, { opacity: small }]}>{title}</Animated.Text></View> : null}
+        {small ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, local.word]}><Animated.Text numberOfLines={1} aria-hidden importantForAccessibility="no" style={[type.title, s.onDark, { opacity: small.interpolate({ inputRange: [0.5, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }]}>{title}</Animated.Text></View> : null}
       </View>
       <Touch accessibilityRole="button" accessibilityLabel={t.settings.title} onPress={() => router.navigate('/settings')} style={local.me}>
         {name ? <Text allowFontScaling={false} style={[type.value, { fontFamily: font.bold }]}>{initials(name)}</Text> : <Icon name="account-outline" />}
@@ -159,8 +159,8 @@ type ScreenProps = {
 export function Screen({ title, subtitle, object, main, onBack = goBack, action, phoneOnly, children }: ScreenProps) {
   const bar = useBarSpace();
   const reload = useReload();
-  const scroll = useRef(new Animated.Value(0)).current;
-  const small = scroll.interpolate({ inputRange: [38, 78], outputRange: [0, 1], extrapolate: 'clamp' });
+  const { scroll, list, top } = useLayers();
+  const small = scroll.interpolate({ inputRange: [66, 100], outputRange: [0, 1], extrapolate: 'clamp' });
   return (
     <View style={[s.page, { backgroundColor: color.cobalt }]}>
       <Header small={small} title={title} />
@@ -168,11 +168,10 @@ export function Screen({ title, subtitle, object, main, onBack = goBack, action,
         refreshControl={reload}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' })}
+        {...list}
         contentContainerStyle={local.grow}
       >
-        <View style={[s.column, local.head]}>
+        <Animated.View style={[s.column, local.head, top]}>
           <View style={[s.fill, { gap: 4 }]}>
             {main ? null : (
               <Pressable accessibilityRole="button" onPress={onBack} hitSlop={{ top: 14, bottom: 6, left: 18, right: 18 }} style={({ pressed }) => [local.back, pressed && s.pressed]}>
@@ -184,7 +183,7 @@ export function Screen({ title, subtitle, object, main, onBack = goBack, action,
             {subtitle ? <Text numberOfLines={2} style={[type.small, s.onDark]}>{subtitle}</Text> : null}
           </View>
           {object ? <Arrive><Thing name={object} size={118} height={108} /></Arrive> : null}
-        </View>
+        </Animated.View>
         <View style={local.body}>
           <View style={[s.column, local.content, { paddingBottom: action ? space.m : bar }]}>
             <Problem />

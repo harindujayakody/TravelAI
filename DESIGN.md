@@ -91,7 +91,7 @@ The bottom bar and the main button have their own space below the page, so nothi
 
 ## Elevation & Depth
 
-Flat, with no shadows on cards. Depth comes from the sheet over the header and from the light and shadow inside the 3D objects. The side menu blurs the page behind it.
+Flat, with no shadows on cards. The cobalt top and the pale sheet are two layers: the top stays still, and the sheet slides over it as the page scrolls. Depth also comes from the light and shadow inside the 3D objects. The side menu blurs the page behind it.
 
 ## Components
 
