@@ -7,13 +7,15 @@ import { t } from '@/strings';
 import { color, font, space } from '@/theme';
 import { Icon, type IconName } from '@/ui';
 
-const HEIGHT = 73;
+const HEIGHT = 66;
+const noBar = ['sign-in', 'auth', 'join'];
 type Tab = { label: string; icon: IconName; href: Href };
 
-/** How much room a page leaves at the bottom so the bar never covers it. While typing, the bar is away. */
+/** The gap below the last thing on a page. Pages without the bar also clear the phone's own bottom edge. */
 export function useBarSpace() {
   const { bottom } = useSafeAreaInsets();
-  return useKeyboardOpen() ? space.m : HEIGHT + Math.max(bottom, 14) + space.l;
+  const bare = noBar.includes(usePathname().split('/')[1]);
+  return useKeyboardOpen() ? space.m : space.l + (bare ? bottom : 0);
 }
 
 const main: Tab[] = [
@@ -47,7 +49,7 @@ export function useOpenTrip() {
   return root === 'trip' ? id : root === 'place' ? trip : undefined;
 }
 
-/** One navy bar over every page. Inside a trip it shows the trip's own tabs. */
+/** One fixed navy bar below every page, so nothing scrolls behind it. Inside a trip it shows the trip's own tabs. */
 export function AppBar() {
   const [root, , page] = usePathname().split('/').slice(1);
   const trip = useOpenTrip();
@@ -57,11 +59,11 @@ export function AppBar() {
   const tabs = trip ? inTrip(trip) : main;
   const here = (trip ? tripAt[page] : mainAt[root]) ?? 0;
   const at = useFollow(here, true);
-  if (typing || ['sign-in', 'auth', 'join'].includes(root)) return null;
+  if (typing || noBar.includes(root)) return null;
   const slot = width / tabs.length;
 
   return (
-    <View pointerEvents="box-none" style={[local.wrap, { bottom: Math.max(bottom, 14) }]}>
+    <View style={[local.wrap, { paddingBottom: bottom }]}>
       <View accessibilityRole="tablist" style={local.bar} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <Animated.View style={[local.spot, { width: slot, transform: [{ translateX: Animated.multiply(at, slot) }] }]}><View style={local.line} /></Animated.View>
         {tabs.map(({ label, icon, href }, i) => {
@@ -87,11 +89,11 @@ export function AppBar() {
 }
 
 const local = StyleSheet.create({
-  wrap: { position: 'absolute', left: 14, right: 14, alignItems: 'center' },
-  bar: { width: '100%', maxWidth: 520, height: HEIGHT, flexDirection: 'row', borderRadius: 24, backgroundColor: color.navy },
+  wrap: { alignItems: 'center', backgroundColor: color.navy },
+  bar: { width: '100%', maxWidth: 520, height: HEIGHT, flexDirection: 'row' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5, paddingTop: 4 },
   label: { fontFamily: font.regular, fontSize: 12, lineHeight: 15, color: color.onDark },
-  spot: { position: 'absolute', top: 8, left: 0, alignItems: 'center' },
+  spot: { position: 'absolute', top: 0, left: 0, alignItems: 'center' },
   line: { width: 26, height: 3, borderRadius: 2, backgroundColor: color.onDark },
-  create: { width: 48, height: 48, borderRadius: 24, marginBottom: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cobalt },
+  create: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: color.cobalt },
 });

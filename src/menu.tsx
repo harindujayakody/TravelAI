@@ -43,7 +43,7 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   return (
     <OpenMenu.Provider value={show}>
       <BlurTargetView ref={page} style={s.fill} aria-hidden={open} importantForAccessibility={open ? 'no-hide-descendants' : 'auto'}>
-        {children}
+        <View style={s.fill}>{children}</View>
         <AppBar />
       </BlurTargetView>
       {open ? (
@@ -186,7 +186,7 @@ export function Screen({ title, subtitle, object, main, onBack = goBack, action,
           {object ? <Arrive><Thing name={object} size={118} height={108} /></Arrive> : null}
         </View>
         <View style={local.body}>
-          <View style={[s.column, local.content, { paddingBottom: action ? space.l : bar }]}>
+          <View style={[s.column, local.content, { paddingBottom: action ? space.m : bar }]}>
             <Problem />
             {phoneOnly ? <PhoneOnly /> : null}
             {children}

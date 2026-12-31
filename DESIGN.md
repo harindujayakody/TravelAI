@@ -43,7 +43,7 @@ components:
   row: { backgroundColor: "{colors.card}", rounded: "{rounded.row}", height: "58px" }
   card: { backgroundColor: "{colors.card}", rounded: "{rounded.card}", padding: "18px" }
   panel: { backgroundColor: "{colors.navy}", textColor: "{colors.on-dark}", typography: "{typography.money}", rounded: "{rounded.card}" }
-  tab-bar: { backgroundColor: "{colors.navy}", textColor: "{colors.on-dark}", rounded: "24px" }
+  tab-bar: { backgroundColor: "{colors.navy}", textColor: "{colors.on-dark}", height: "66px" }
 ---
 
 # Design System: TravelAI
@@ -87,7 +87,7 @@ Amounts are written `Rs 1,234`, in whole rupees.
 
 One column, up to 640 wide and centred on larger screens. Side padding is 18. Tiles and place cards sit two to a row, and quick tools three to a row. Touch targets are at least 48 high, except text links beside a heading.
 
-`useBarSpace` leaves room at the bottom so the bar and the main button never cover the last item. Both hide while typing.
+The bottom bar and the main button have their own space below the page, so nothing scrolls behind them. The bar hides while typing.
 
 ## Elevation & Depth
 
@@ -107,7 +107,7 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 
 ### Navigation
 - **Header:** menu, logo and initials, in the same place on every page. A Back link sits above the title on inner pages.
-- **Bottom bar:** Home, Explore, New trip, Trips and Tools. Inside a trip: Tour, People, Money, Packing and More.
+- **Bottom bar:** fixed and edge to edge, never floating. It holds Home, Explore, New trip, Trips and Tools. Inside a trip: Tour, People, Money, Packing and More.
 - **Side menu:** the main pages, the open trip's pages, Settings and About.
 
 ### Pictures
