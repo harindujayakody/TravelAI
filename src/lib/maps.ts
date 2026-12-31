@@ -9,7 +9,7 @@ type Bounds = [west: number, south: number, east: number, north: number];
 export const SRI_LANKA: Bounds = [77.5, 4.5, 84, 11.5];
 
 /** The area around some places, never so small that one place fills the map. */
-export function boundsOf(places: Place[]): Bounds {
+export function boundsOf(places: Pick<Place, 'lng' | 'lat'>[]): Bounds {
   const lngs = places.map((p) => p.lng);
   const lats = places.map((p) => p.lat);
   return [Math.min(...lngs) - 0.05, Math.min(...lats) - 0.05, Math.max(...lngs) + 0.05, Math.max(...lats) + 0.05];

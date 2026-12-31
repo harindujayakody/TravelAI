@@ -382,6 +382,7 @@ export const t = {
     reorderNote: 'Move stops up or down, also to another day',
     free: 'No stops this day.',
     preview: 'Preview route',
+    replay: 'Play the route again',
     route: 'Open Google Maps',
     onMapNote: 'Your own stops are not on this map.',
     empty: 'Nothing planned for this day. Add a place, or a stop of your own.',

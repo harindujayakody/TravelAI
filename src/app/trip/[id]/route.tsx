@@ -23,7 +23,7 @@ export default function RoutePage() {
   const km = roughKm(placed.map((p) => p.id));
   return (
     <Screen object="map" title={t.tour.preview} subtitle={dayTitle(trip.dates, index) || t.tour.day(index + 1)} action={<Button kind="main" label={t.tour.route} disabled={!stops.length} onPress={() => openRoute(stops)} />}>
-      {onMap.length ? <PlaceMap shown={onMap} picked={picked} onPick={setPicked} /> : null}
+      {onMap.length ? <PlaceMap shown={onMap} route={placed.map((p) => p.id)} picked={picked} onPick={setPicked} /> : null}
       {picked && placeById[picked] ? <Text accessibilityLiveRegion="polite" style={type.label}>{`${placeById[picked].name}, ${placeById[picked].area}`}</Text> : null}
       {km ? <Panel label={t.distance.guess} amount={km} show={t.distance.result} note={t.distance.note} /> : null}
       <View style={s.list}>
