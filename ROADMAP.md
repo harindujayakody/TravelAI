@@ -14,18 +14,18 @@ A free app for friends, families and offices to plan a group trip in Sri Lanka: 
 | Room prices | Typical range with a "checked on" date and a link. No live prices in version 1 |
 | Location data | App owner adds the first 30 to 50 places |
 | Language | English first, with text kept in translation files for Sinhala and Tamil |
-| Theme | Ocean teal, sunset orange, warm sand, large photos. Plain, readable money and attendance screens |
+| Theme | See DESIGN.md: drawn Sri Lankan scenes, friendly characters and five colour families. Plain, readable money and attendance screens |
 
 ## Technology
 
 - **Backend: Supabase, free hosted plan first.** We move to self-hosted Supabase on our own Coolify server when usage grows (see Scaling plan). Its Postgres database suits linked data such as members, payments and expenses. It includes sign-in, photo storage and per-trip access rules.
-- **Server for the later move, checked 31 Dec 2026:** 2 CPU cores, 11 GB memory (9 GB available), 49 GB disk (37 GB free). It also runs the jobs-lanka project, whose database stays separate.
+- **Server for the later move:** our own small server, checked and big enough on 31 December 2026.
 - **Map: MapLibre** with a free-tier OpenStreetMap tile provider. OpenStreetMap's own public tile servers are not meant for heavy app traffic. The map must show "© OpenStreetMap contributors".
 - **Google Maps button:** a normal link that opens the place or route. It needs no API key or billing account.
 
 ## Scaling plan
 
-**Stage 1: free hosted Supabase.** Used for building, testing and the first real users. A daily job on our server exports the database and photos, which gives us backups and should also stop the project pausing.
+**Stage 1: free hosted Supabase.** Used for building, testing and the first real users. A daily job on our server exports the database and photos, which gives us backups. It may also stop the project pausing, but Supabase does not say how much activity is enough.
 
 **Stage 2: self-hosted Supabase.** Start the move when any of these happens:
 - Database, file storage or monthly data transfer reaches 70% of the free limit
@@ -112,7 +112,37 @@ Example with a made-up price: 300 km at 12 km per litre is 25 litres. At LKR 300
 | **5. Android launch** | Offline viewing, privacy policy, store listing, closed test, fixes | A real group completes a trip with it, and it is live on Google Play |
 | **6. iOS launch** | Sign in with Apple, iPhone testing, App Store listing | Live on the App Store |
 
+**Status, 31 December 2026:** Google sign-in and Supabase are on hold by choice. Until `.env` has a Supabase address, the app needs no account and saves everything on the phone, so a trip is seen by one person only. The Phase 1 code is written and waits for that address. Phases 2 and 4 work on the phone. Phase 3 has 37 places and a zoomable OpenStreetMap map from OpenFreeMap, which is free with no key but gives no uptime promise; it still needs checked room and ticket prices, and more photos. Trips made on the phone do not move into accounts by themselves, so decide on that before turning accounts on.
+
+**Design update, 31 December 2026:** every page was redesigned (DESIGN.md). New: greetings, a bottom bar, a blurred side menu, Settings, place pages, and tools that work without a trip. The five store screenshots show the old design and must be retaken before listing.
+
+**Phase 5 so far:** the app is tested on an Android 13 emulator, including offline: trips open and save without internet, and the map shows areas already viewed. The privacy policy (`web/privacy.html`), listing text, icon, banner and five screenshots (`store/`) are drafted. Still needed: the owner's details in the brackets, a web address for the policy, a test on a real phone, a signed release build with the owner's upload key, and the closed test.
+
 Collecting location data can start in Phase 0, because it does not depend on the code.
+
+## AI tour planner (built, not online yet)
+
+Steps 2 to 4 are done and tested with sample answers. Step 1 and the rest of step 5 need the owner's AI and Cloudflare accounts (see `SETUP.md`, section 5).
+
+**What it does:** on the Tour tab, "Plan with AI" asks for the number of days, starting town, interests, pace and an optional note. It returns a day-by-day tour with a short reason for each stop. The organiser checks it, then adds it to the tour or discards it. Nothing changes until they press Add.
+
+**How it stays correct:** the AI may only choose from our catalogue, by place id. The app rejects unknown ids, and works out rough distances itself from the map positions. The AI never gives prices, opening hours or travel times.
+
+**How it works:** the app calls a small server of ours, and the server calls Claude. The AI key stays on the server, because anyone can take a key out of an app. A Cloudflare Worker fits: its free plan allows 100,000 requests a day, and it does not need Supabase.
+
+**Cost control:** 3 plans per phone per day, a limit per internet address, a daily total for the whole app, and prepaid AI credit with automatic top-up off. When a limit is reached, the app says so and everything else keeps working.
+
+**Privacy:** only the answers above are sent. Names, money, notices, food notes and the emergency contact never are. The privacy policy, the listing and Google's Data safety form must be updated.
+
+**Google's rules:** apps that generate content with AI need a way to report bad answers inside the app. Each plan is labelled as made by AI and has a Report button.
+
+| Step | Done when |
+|---|---|
+| 1. Compare AI models on 20 sample trips | The cheapest model that gives sensible tours is chosen |
+| 2. Server with limits | It refuses bad requests, and stops at each limit in tests |
+| 3. "Plan with AI" on the Tour tab | A plan can be made, checked, added, discarded and reported |
+| 4. Policy, listing and form | They match what is sent |
+| 5. Test on a phone | It works online, and explains itself when offline or over the limit |
 
 ## Version 2 ideas
 

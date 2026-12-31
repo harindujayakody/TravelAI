@@ -13,6 +13,7 @@
       "node"
     ]
   },
+  "exclude": ["ai-server", "node_modules"],
   "include": [
     "**/*.ts",
     "**/*.tsx",

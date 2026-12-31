@@ -1,0 +1,8 @@
+<resources>
+    <!-- Replace Theme.TravelAI with your existing app theme. Requires AndroidX core-splashscreen. -->
+    <style name="Theme.TravelAI.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/travelai_deep_violet</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/travelai_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.TravelAI</item>
+    </style>
+</resources>

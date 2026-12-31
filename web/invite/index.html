@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>You're invited to a trip</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #3f1b90; color: #fcfaff; font: 17px/1.5 system-ui, sans-serif; }
+  main { box-sizing: border-box; width: 100%; max-width: 26rem; padding: 2rem 1.5rem; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .75rem; text-wrap: balance; }
+  a:not([hidden]) { display: block; margin: 1.5rem 0; padding: .9rem; border-radius: 2rem; background: #afff9e; color: #20123e; font-weight: 600; text-align: center; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>You're invited to a trip</h1>
+  <p id="note">Open the invite in TravelAI to see the trip and join the group.</p>
+  <a id="open" hidden>Open in TravelAI</a>
+  <p id="help" hidden>Nothing happened? Install TravelAI first, then come back to this page and press the button again.</p>
+</main>
+<script>
+  // The code sits after # so it is never sent to the web server.
+  var code = location.hash.slice(1);
+  if (/^[0-9a-f]{32}$/.test(code)) {
+    var open = document.getElementById('open');
+    open.href = 'travelai://join/' + code;
+    open.hidden = document.getElementById('help').hidden = false;
+  } else {
+    document.getElementById('note').textContent = 'This invite link is incomplete. Ask the organiser to send it again.';
+  }
+</script>
+</body>
+</html>
