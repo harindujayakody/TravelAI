@@ -3,9 +3,9 @@ import { Animated, ScrollView, StyleSheet, Text, useWindowDimensions, View } fro
 import { PlaceCard, useHalf } from '@/cards';
 import { placeById, withPhoto } from '@/data/places';
 import { countdown, formatDates, nextTrip } from '@/lib/dates';
-import { Header } from '@/menu';
-import { Bob, Rise, Touch, useLayers } from '@/motion';
-import { objectFor, Thing } from '@/objects';
+import { HomeHeader } from '@/menu';
+import { Arrive, Rise, Touch, useLayers } from '@/motion';
+import { objectFor, Standing } from '@/objects';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
 import { useBarSpace } from '@/tab-bar';
@@ -27,30 +27,27 @@ export default function Home() {
   const next = nextTrip(trips ?? []);
   const title = next?.name ?? t.front.firstTitle;
   const scene = next ? objectFor(placeById[next.photoId]) : 'ella';
-  const art = Math.min(width * 0.53, width - 196, 230); // clear of the dates on small phones
-  const size = title.length <= 8 ? 46 : title.length <= 18 ? 34 : 28;
+  const size = title.length <= 10 ? 42 : title.length <= 18 ? 35 : 28;
 
   return (
     <View style={[s.page, { backgroundColor: color.cobalt }]}>
-      <Header />
+      <HomeHeader />
       <Animated.ScrollView {...list} refreshControl={reload} showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
         <Animated.View style={[s.column, local.hero, top]}>
-          <Bob style={[local.art, { width: art }]}><Thing name={scene} size={art} height={204} /></Bob>
-          <Text style={[type.title, s.onDark, { fontSize: 21 }]}>{name ? t.greet.named(name) : t.greet.hello}</Text>
-          <View style={{ width: '54%', gap: 6 }}>
-            <Text accessibilityRole="header" numberOfLines={3} style={[type.hero, { fontSize: size, lineHeight: size * 1.13 }]}>{title}</Text>
-            {next ? (
-              <>
-                <Text style={[type.body, s.onDark]}>{formatDates(next.dates) || t.trips.noDates}</Text>
-                <Text style={[type.body, s.onDark]}>{[t.trips.going(next.members.filter((m) => m.status === 'going').length), countdown(next.dates)].filter(Boolean).join(' · ')}</Text>
-              </>
-            ) : trips ? <Text style={[type.body, s.onDark]}>{t.front.firstText}</Text> : <Text style={[type.body, s.onDark]}>{t.trips.loading}</Text>}
+          <Text style={[type.label, { color: color.onDarkSoft }]}>{name ? t.greet.named(name) : t.greet.hello}</Text>
+          <Text accessibilityRole="header" numberOfLines={2} style={[type.hero, { fontSize: size, lineHeight: size * 1.15 }]}>{title}</Text>
+          <Text style={[type.body, s.onDark]}>{next ? formatDates(next.dates) || t.trips.noDates : trips ? t.front.firstText : t.trips.loading}</Text>
+          <View style={local.stage}>
+            <View style={local.next}>
+              {next ? <Text style={[type.label, s.onDark]}>{countdown(next.dates) || t.trips.going(next.members.filter((m) => m.status === 'going').length)}</Text> : null}
+              {trips ? (
+                <Touch accessibilityRole="button" onPress={() => router.push(next ? `/trip/${next.id}` : '/new')} style={local.open}>
+                  <Text style={[type.label, { color: color.cobalt }]}>{next ? t.front.view : t.trips.create}</Text>
+                </Touch>
+              ) : null}
+            </View>
+            <Arrive><Standing name={scene} width={Math.min(width - 190, 210)} height={150} /></Arrive>
           </View>
-          {trips ? (
-            <Touch accessibilityRole="button" onPress={() => router.push(next ? `/trip/${next.id}` : '/new')} style={local.open}>
-              <Text style={[type.label, { color: color.cobalt }]}>{next ? t.front.view : t.trips.create}</Text>
-            </Touch>
-          ) : null}
         </Animated.View>
         <View style={local.sheet}>
           <View style={[s.column, local.content, { paddingBottom: bar }]}>
@@ -79,9 +76,10 @@ export default function Home() {
 }
 
 const local = StyleSheet.create({
-  hero: { minHeight: 252, paddingHorizontal: space.l + 2, paddingTop: space.s, paddingBottom: space.xl, gap: space.s },
-  art: { position: 'absolute', right: 6, top: 38 },
-  open: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', marginTop: space.s, paddingHorizontal: 32, borderRadius: 24, backgroundColor: color.card },
+  hero: { paddingHorizontal: space.l + 2, paddingTop: space.s, gap: 2 },
+  stage: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', minHeight: 150, marginBottom: -2 },
+  next: { flexShrink: 1, gap: space.m, paddingBottom: space.xl + 2 },
+  open: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingHorizontal: 30, borderRadius: 24, backgroundColor: color.card },
   sheet: { flexGrow: 1, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
   content: { padding: space.l, paddingTop: space.l, gap: space.l },
   tools: { flexDirection: 'row', gap: 9 },

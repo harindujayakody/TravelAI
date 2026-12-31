@@ -106,7 +106,7 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 - **Confirm:** a delete action that asks first.
 
 ### Navigation
-- **Header:** menu, logo and initials, in the same place on every page. A Back link sits above the title on inner pages.
+- **Header:** one round button at the top left, menu on main pages and Back on the others. The title is below it. The logo and initials are on Home only.
 - **Bottom bar:** fixed and edge to edge, never floating. It holds Home, Explore, New trip, Trips and Tools. Inside a trip: Tour, People, Money, Packing and More.
 - **Side menu:** the main pages, the open trip's pages, Settings and About.
 
@@ -115,12 +115,12 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 - **Place photos** are real and credited on the About page. All 37 have one. A new place without a photo shows an object, never a scene of a different place.
 
 ### Motion
-Pages slide in, tabs shift, rows rise a little as they arrive, totals roll, and the Home scene floats. Everything stops when the phone asks for reduced motion.
+Pages slide in, tabs shift, rows rise a little as they arrive, objects drift in and stand on the sheet, and totals roll. Everything stops when the phone asks for reduced motion.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** give each page one object that fits its subject.
+- **Do** give each page one object that fits its subject, standing on the pale sheet. A place page has its photo instead.
 - **Do** split a long form into its own page.
 - **Do** keep money figures on a plain navy panel or white row, with nothing behind them.
 - **Do** say when a price or distance is a sample or an estimate.

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nextTrip } from '@/lib/dates';
 import { cloud } from '@/lib/supabase';
 import { Arrive, glide, Touch, useLayers } from '@/motion';
-import { type ObjectName, Thing } from '@/objects';
+import { type ObjectName, Standing, Thing } from '@/objects';
 import { useMyName, useStore } from '@/store';
 import { t } from '@/strings';
 import { AppBar, useBarSpace, useOpenTrip } from '@/tab-bar';
@@ -121,19 +121,21 @@ function Drawer({ slide, hide }: { slide: Animated.Value; hide: (then?: () => vo
   );
 }
 
-/** Menu, name and initials, in the same place on every page. The page title takes the middle once it has scrolled away. */
-export function Header({ small, title }: { small?: Animated.AnimatedInterpolation<number>; title?: string }) {
+/** The one button at the top left: the menu on main pages, back on the others. */
+function Round({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return <Touch accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={local.round}><Icon name={icon} size={24} tint={color.onDark} /></Touch>;
+}
+
+/** Home's top: menu, logo and initials. */
+export function HomeHeader() {
   const { top } = useSafeAreaInsets();
   const name = useMyName();
   return (
     <View style={[local.header, { paddingTop: top + space.s }]}>
-      <Touch accessibilityRole="button" accessibilityLabel={t.menu.open} onPress={useContext(OpenMenu)} style={local.burger}><Icon name="menu" size={24} tint={color.onDark} /></Touch>
-      <View style={s.fill}>
-        <Animated.View style={[local.word, small && { opacity: small.interpolate({ inputRange: [0, 0.5], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
-          <Icon name="navigation" size={22} tint={color.onDark} />
-          <Text allowFontScaling={false} style={[type.screen, local.wordText]}>{t.app.name}</Text>
-        </Animated.View>
-        {small ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, local.word]}><Animated.Text numberOfLines={1} aria-hidden importantForAccessibility="no" style={[type.title, s.onDark, { opacity: small.interpolate({ inputRange: [0.5, 1], outputRange: [0, 1], extrapolate: 'clamp' }) }]}>{title}</Animated.Text></View> : null}
+      <Round icon="menu" label={t.menu.open} onPress={useContext(OpenMenu)} />
+      <View style={local.word}>
+        <Icon name="navigation" size={22} tint={color.onDark} />
+        <Text allowFontScaling={false} style={[type.screen, local.wordText]}>{t.app.name}</Text>
       </View>
       <Touch accessibilityRole="button" accessibilityLabel={t.settings.title} onPress={() => router.navigate('/settings')} style={local.me}>
         {name ? <Text allowFontScaling={false} style={[type.value, { fontFamily: font.bold }]}>{initials(name)}</Text> : <Icon name="account-outline" />}
@@ -155,15 +157,27 @@ type ScreenProps = {
   children: ReactNode;
 };
 
-/** A cobalt top with an object, and a pale sheet that slides over it. */
+/** One round button, a title, and an object that stands on the pale sheet. The sheet slides over the title and the object. */
 export function Screen({ title, subtitle, object, main, onBack = goBack, action, phoneOnly, children }: ScreenProps) {
   const bar = useBarSpace();
   const reload = useReload();
+  const { top: inset } = useSafeAreaInsets();
+  const openMenu = useContext(OpenMenu);
   const { scroll, list, top } = useLayers();
-  const small = scroll.interpolate({ inputRange: [66, 100], outputRange: [0, 1], extrapolate: 'clamp' });
+  const [head, setHead] = useState(HEAD);
+  const small = scroll.interpolate({ inputRange: [head - 30, head], outputRange: [0, 1], extrapolate: 'clamp' });
   return (
     <View style={[s.page, { backgroundColor: color.cobalt }]}>
-      <Header small={small} title={title} />
+      {/* Behind the list, so it can reach up beside the button and the sheet still covers it. */}
+      {object ? (
+        <View pointerEvents="none" style={[local.stage, { height: inset + BAR + head + 2 }]}>
+          <View style={[s.column, local.stand]}><Arrive><Standing name={object} width={OBJECT} height={OBJECT} /></Arrive></View>
+        </View>
+      ) : null}
+      <View style={[local.header, { paddingTop: inset + space.s }]}>
+        {main ? <Round icon="menu" label={t.menu.open} onPress={openMenu} /> : <Round icon="arrow-left" label={t.app.back} onPress={onBack} />}
+        <Animated.Text numberOfLines={1} aria-hidden importantForAccessibility="no" style={[type.title, s.onDark, s.fill, { opacity: small, marginRight: object ? OBJECT : 0 }]}>{title}</Animated.Text>
+      </View>
       <Animated.ScrollView
         refreshControl={reload}
         keyboardShouldPersistTaps="handled"
@@ -171,18 +185,9 @@ export function Screen({ title, subtitle, object, main, onBack = goBack, action,
         {...list}
         contentContainerStyle={local.grow}
       >
-        <Animated.View style={[s.column, local.head, top]}>
-          <View style={[s.fill, { gap: 4 }]}>
-            {main ? null : (
-              <Pressable accessibilityRole="button" onPress={onBack} hitSlop={{ top: 14, bottom: 6, left: 18, right: 18 }} style={({ pressed }) => [local.back, pressed && s.pressed]}>
-                <Icon name="arrow-left" size={18} tint={color.onDark} />
-                <Text style={[type.value, s.onDark]}>{t.app.back}</Text>
-              </Pressable>
-            )}
-            <Text accessibilityRole="header" style={[type.screen, title.length > 16 && { fontSize: 24, lineHeight: 30 }]}>{title}</Text>
-            {subtitle ? <Text numberOfLines={2} style={[type.small, s.onDark]}>{subtitle}</Text> : null}
-          </View>
-          {object ? <Arrive><Thing name={object} size={118} height={108} /></Arrive> : null}
+        <Animated.View onLayout={(e) => setHead(e.nativeEvent.layout.height)} style={[s.column, local.head, object && { paddingRight: OBJECT + space.l + space.s }, top]}>
+          <Text accessibilityRole="header" style={[type.screen, object && title.length > 16 && { fontSize: 24, lineHeight: 30 }]}>{title}</Text>
+          {subtitle ? <Text numberOfLines={2} style={[type.small, { color: color.onDarkSoft }]}>{subtitle}</Text> : null}
         </Animated.View>
         <View style={local.body}>
           <View style={[s.column, local.content, { paddingBottom: action ? space.m : bar }]}>
@@ -197,6 +202,10 @@ export function Screen({ title, subtitle, object, main, onBack = goBack, action,
   );
 }
 
+const BAR = 60;
+const HEAD = 80;
+const OBJECT = 112;
+
 const local = StyleSheet.create({
   drawer: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden', backgroundColor: color.page },
   drawerHead: { paddingLeft: space.l + 2, paddingBottom: space.l, backgroundColor: color.cobalt },
@@ -204,14 +213,15 @@ const local = StyleSheet.create({
   close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   item: { minHeight: 48, paddingVertical: 4, paddingHorizontal: space.l },
   group: { paddingHorizontal: space.s, paddingTop: space.s },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingBottom: space.xs, backgroundColor: color.cobalt, zIndex: 1 },
-  burger: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.2)' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingHorizontal: space.l, paddingBottom: space.xs },
+  round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.2)' },
   me: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: color.cobalt, backgroundColor: color.card },
-  word: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  word: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   wordText: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
   grow: { flexGrow: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', minHeight: 122, gap: space.s, paddingLeft: space.l + 2, paddingRight: space.l, paddingTop: 2, paddingBottom: space.m },
-  back: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 },
+  head: { minHeight: HEAD, gap: 2, paddingHorizontal: space.l + 2, paddingTop: space.xs, paddingBottom: space.l },
+  stage: { position: 'absolute', top: 0, left: 0, right: 0, justifyContent: 'flex-end' },
+  stand: { alignItems: 'flex-end', paddingRight: space.l },
   body: { flexGrow: 1, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, backgroundColor: color.page },
   content: { padding: space.l, paddingTop: space.l + 2, gap: space.l },
   foot: { paddingHorizontal: space.l, paddingTop: space.s, backgroundColor: color.page },

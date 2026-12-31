@@ -47,3 +47,11 @@ export function objectFor(place?: Place): ObjectName {
   if (place.id === 'ella' || place.id === 'sigiriya' || place.id === 'galle') return place.id;
   return buddhist.includes(place.id) ? 'dagoba' : byKind[place.kind];
 }
+
+/** An object that fits the box and stands on its bottom edge, whatever its shape. */
+export function Standing({ name, width, height }: { name: ObjectName; width: number; height: number }) {
+  // The web gives the size with the picture. Phones look it up.
+  const size = (Image.resolveAssetSource?.(pictures[name]) ?? pictures[name]) as { width: number; height: number };
+  const scale = Math.min(width / size.width, height / size.height);
+  return <Image source={pictures[name]} accessible={false} style={{ width: size.width * scale, height: size.height * scale }} />;
+}
