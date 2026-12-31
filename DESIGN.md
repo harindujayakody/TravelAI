@@ -52,7 +52,7 @@ This is the Cobalt design, taken from the prototype supplied by the owner. The v
 
 ## Overview
 
-Every page has the same frame: a cobalt header with the title and one 3D object, a pale sheet with round corners below it, and white cards on the sheet. The objects bring the colour: a red petrol pump, a yellow tuk-tuk, a green wallet, an orange tag.
+Every page has the same frame: a cobalt header with the title and one 3D object, a pale sheet with round corners below it, and white cards on the sheet. The objects bring the colour: a red petrol pump, a yellow tuk-tuk, a green wallet, a purple suitcase.
 
 **Key characteristics:**
 - Two strong colours with clear jobs: cobalt for action, navy for totals and the chosen option
@@ -111,7 +111,7 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 - **Side menu:** the main pages, the open trip's pages, Settings and About.
 
 ### Pictures
-- **3D objects** are in `assets/objects` and listed in `src/objects.tsx`. The calculator, map, fuel pump and pin are fuzzy characters supplied by the owner. The others were cut out of the prototype.
+- **3D objects** are in `assets/objects` and listed in `src/objects.tsx`. They are fuzzy felt characters supplied by the owner. The Ella, Sigiriya and Galle scenes stay realistic, because they show real places. The dagoba has no face and stands only for Buddhist places.
 - **Place photos** are real and credited on the About page. A place without a photo shows an object, never a scene of a different place.
 
 ### Motion
@@ -128,6 +128,6 @@ Pages slide in, tabs shift, rows rise a little as they arrive, totals roll, and 
 ### Don't:
 - **Don't** use navy for decoration.
 - **Don't** put two main buttons on one page.
-- **Don't** add the tuk-tuk object to a white card: its windscreen is tinted for the cobalt header.
+- **Don't** put a face on anything sacred.
 - **Don't** show a made-up scene as if it were a photo.
 - **Don't** use emoji as icons.

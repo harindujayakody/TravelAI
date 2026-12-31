@@ -26,6 +26,10 @@ const pictures = {
   kit: require('../assets/objects/kit.webp'),
   paperplane: require('../assets/objects/paperplane.webp'),
   gear: require('../assets/objects/gear.webp'),
+  dagoba: require('../assets/objects/dagoba.webp'),
+  waterfall: require('../assets/objects/waterfall.webp'),
+  elephant: require('../assets/objects/elephant.webp'),
+  town: require('../assets/objects/town.webp'),
 } satisfies Record<string, ImageSourcePropType>;
 export type ObjectName = keyof typeof pictures;
 
@@ -34,9 +38,12 @@ export const Thing = ({ name, size, height = size }: { name: ObjectName; size: n
   <Image source={pictures[name]} resizeMode="contain" accessible={false} style={{ width: size, height }} />
 );
 
-const byKind: Record<Place['kind'], ObjectName> = { nature: 'backpack', beach: 'pin', wildlife: 'binoculars', history: 'map', town: 'pin' };
+const byKind: Record<Place['kind'], ObjectName> = { nature: 'waterfall', beach: 'pin', wildlife: 'elephant', history: 'map', town: 'town' };
+/** The dagoba is Buddhist, so it never stands for the forts or the Hindu temples. */
+const buddhist = ['kandy', 'dambulla', 'polonnaruwa', 'anuradhapura', 'mihintale', 'gangaramaya'];
 /** Three places have a scene of their own. The rest get an object for their kind, never another place's scene. */
 export function objectFor(place?: Place): ObjectName {
   if (!place) return 'suitcase';
-  return place.id === 'ella' || place.id === 'sigiriya' || place.id === 'galle' ? place.id : byKind[place.kind];
+  if (place.id === 'ella' || place.id === 'sigiriya' || place.id === 'galle') return place.id;
+  return buddhist.includes(place.id) ? 'dagoba' : byKind[place.kind];
 }
