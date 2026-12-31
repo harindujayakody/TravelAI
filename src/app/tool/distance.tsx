@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { type Place, placeById, places } from '@/data/places';
 import { openRoute } from '@/lib/maps';
-import { roughKm } from '@/lib/plan';
+import { roadKm } from '@/lib/route';
 import { Screen } from '@/menu';
 import { smooth, Touch } from '@/motion';
 import { t } from '@/strings';
@@ -15,19 +15,19 @@ export default function DistanceTool() {
   const [to, setTo] = useState<Place>();
   const same = from === to;
   const ready = to && !same;
-  const km = ready ? roughKm([from.id, to.id]) : 0;
+  const km = ready ? roadKm([from.id, to.id]) : 0;
   const stop = (p: Place) => ({ id: p.id, placeId: p.id, name: p.name, time: '' });
 
   return (
     <Screen object="map" title={t.distance.title} subtitle={t.distance.subtitle}>
       <PlaceField label={t.distance.from} value={from} onChange={setFrom} />
       <PlaceField label={t.distance.to} value={to} onChange={setTo} />
-      {!ready ? <Panel label={same ? t.distance.same : t.distance.fill} /> : km ? (
-        <Panel label={t.distance.guess} amount={km} show={t.distance.result} note={t.distance.note} />
-      ) : <Panel label={t.distance.near} note={t.distance.note} />}
+      {!ready ? <Panel label={same ? t.distance.same : t.distance.fill} /> : (
+        <Panel label={t.distance.byRoad} amount={km} show={t.distance.result} note={t.distance.note} />
+      )}
       {ready ? (
         <>
-          <Button kind="main" label={t.distance.fuel} disabled={!km} onPress={() => router.push({ pathname: '/tool/fuel', params: { km: String(km) } })} />
+          <Button kind="main" label={t.distance.fuel} onPress={() => router.push({ pathname: '/tool/fuel', params: { km: String(km) } })} />
           <Button label={t.places.maps} onPress={() => openRoute([stop(from), stop(to)])} />
           <Button label={t.distance.swap} onPress={() => { setFrom(to); setTo(from); }} />
         </>

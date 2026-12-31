@@ -4,7 +4,8 @@ import { ActivityIndicator, BackHandler, Text, View } from 'react-native';
 import { type Kind, placeById } from '@/data/places';
 import { type AiError, askForPlan, reportPlan } from '@/lib/ai';
 import { dayCount, parseRange } from '@/lib/dates';
-import { addPlan, type Answers, MAX_DAYS, type Plan, roughKm } from '@/lib/plan';
+import { addPlan, type Answers, MAX_DAYS, type Plan } from '@/lib/plan';
+import { roadKm } from '@/lib/route';
 import { Screen } from '@/menu';
 import { objectFor, Thing } from '@/objects';
 import { Bob, smooth } from '@/motion';
@@ -85,7 +86,7 @@ export function PlanWithAI({ onClose }: { onClose: () => void }) {
         <Text style={type.body}>{t.ai.check}</Text>
         {plan.days.map((stops, i) => {
           const before = plan.days[i - 1]?.at(-1);
-          const km = roughKm([...(before ? [before] : []), ...stops].map((x) => x.id));
+          const km = roadKm([...(before ? [before] : []), ...stops].map((x) => x.id));
           return (
             <Section key={i} title={t.tour.day(i + 1)}>
               {km ? <Text style={type.small}>{t.ai.distance(km)}</Text> : null}

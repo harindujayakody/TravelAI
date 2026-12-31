@@ -2,15 +2,14 @@ import { Camera, type CameraRef, GeoJSONSource, Layer, Map, Marker } from '@mapl
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Place } from '@/data/places';
-import { type Drive, planDrive } from '@/lib/drive';
 import { boundsOf, MAP_STYLE, SRI_LANKA } from '@/lib/maps';
-import { Thing } from '@/objects';
+import { drawn, planRoute, type Route } from '@/lib/route';
 import { t } from '@/strings';
 import { color, radius, space, type } from '@/theme';
 import { Icon, type IconName } from '@/ui';
-import { useDrive } from '@/use-drive';
+import { useRouteLine } from '@/use-route-line';
 
-export type PlaceMapProps = { shown: Place[]; picked?: string | null; onPick: (id: string) => void; /** Place ids in order. A van drives them once, drawing the road behind it. */ route?: string[] };
+export type PlaceMapProps = { shown: Place[]; picked?: string | null; onPick: (id: string) => void; /** Place ids in order. The road through them draws itself once. */ route?: string[] };
 const padding = { top: 56, right: 32, bottom: 32, left: 32 };
 
 /** OpenStreetMap map with a pin per place. Browsers use place-map.web.tsx. */
@@ -18,14 +17,14 @@ export function PlaceMap({ shown, picked, onPick, route }: PlaceMapProps) {
   const camera = useRef<CameraRef>(null);
   const zoom = useRef(6);
   const [loaded, setLoaded] = useState(false);
-  const [drawn, setDrawn] = useState(false);
+  const [ready, setReady] = useState(false);
   const [late, setLate] = useState(false);
   const [run, setRun] = useState(0);
   const [ended, setEnded] = useState(false);
   const ids = shown.map((p) => p.id).join();
   const order = route?.join() ?? '';
-  const drive = useMemo(() => planDrive(order.split(',')), [order]);
-  const area = boundsOf([...shown, ...(drive?.legs ?? []).flatMap((x) => x.points.map(([lng, lat]) => ({ lng, lat })))]);
+  const path = useMemo(() => planRoute(order.split(',')), [order]);
+  const area = boundsOf([...shown, ...(path?.points ?? []).map(([lng, lat]) => ({ lng, lat }))]);
 
   useEffect(() => {
     camera.current?.fitBounds(area, { padding, duration: 400 });
@@ -57,7 +56,7 @@ export function PlaceMap({ shown, picked, onPick, route }: PlaceMapProps) {
           zoom.current = e.nativeEvent.zoom;
         }}
         onDidFinishLoadingStyle={() => setLoaded(true)}
-        onDidFinishRenderingMapFully={() => setDrawn(true)}
+        onDidFinishRenderingMapFully={() => setReady(true)}
         onDidFailLoadingMap={() => setLate(true)}
       >
         <Camera ref={camera} initialViewState={{ bounds: area, padding }} maxBounds={SRI_LANKA} minZoom={5} maxZoom={17} />
@@ -69,35 +68,29 @@ export function PlaceMap({ shown, picked, onPick, route }: PlaceMapProps) {
             </View>
           </Marker>
         ))}
-        {/* The van waits for the map under it, but not for ever on a slow connection. */}
-        {drive && loaded && (drawn || late) ? <Van key={`${order} ${run}`} drive={drive} onEnd={() => setEnded(true)} /> : null}
+        {/* The line waits for the map under it, but not for ever on a slow connection. */}
+        {path && loaded && (ready || late) ? <Line key={`${order} ${run}`} route={path} onEnd={() => setEnded(true)} /> : null}
       </Map>
       <View style={local.zoom}>
         <ZoomButton icon="plus" label={t.places.zoomIn} onPress={() => camera.current?.zoomTo(zoom.current + 1, { duration: 200 })} />
         <ZoomButton icon="minus" label={t.places.zoomOut} onPress={() => camera.current?.zoomTo(zoom.current - 1, { duration: 200 })} />
       </View>
-      {drive && ended ? <View style={local.replay}><ZoomButton icon="replay" label={t.tour.replay} onPress={() => { setEnded(false); setRun(run + 1); }} /></View> : null}
+      {path && ended ? <View style={local.replay}><ZoomButton icon="replay" label={t.tour.replay} onPress={() => { setEnded(false); setRun(run + 1); }} /></View> : null}
       <Text pointerEvents="none" style={[type.small, local.credit]}>{t.places.mapCredit}</Text>
       {late && !loaded ? <Text accessibilityRole="alert" style={[type.body, local.failed]}>{t.places.mapFailed}</Text> : null}
     </View>
   );
 }
 
-/** The road drawn so far, and the van at the end of it. */
-function Van({ drive, onEnd }: { drive: Drive; onEnd: () => void }) {
-  const { line, at, west, bounce, beside } = useDrive(drive, onEnd);
+/** The road, coloured in from start to end. */
+function Line({ route, onEnd }: { route: Route; onEnd: () => void }) {
+  const part = useRouteLine(route, onEnd);
+  const data = useMemo(() => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: route.points } }), [route]);
   return (
-    <>
-      <GeoJSONSource id="road" data={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } }}>
-        <Layer id="road-edge" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }} paint={{ 'line-color': color.card, 'line-width': 9 }} />
-        <Layer id="road-line" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }} paint={{ 'line-color': color.cobalt, 'line-width': 5 }} />
-      </GeoJSONSource>
-      <Marker id="van" lngLat={at} anchor="bottom">
-        <View pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants" style={local.van}>
-          <View style={{ transform: [{ translateX: beside }, { translateY: bounce }, { scaleX: west ? -1 : 1 }] }}><Thing name="van" size={52} /></View>
-        </View>
-      </Marker>
-    </>
+    <GeoJSONSource id="road" data={data} lineMetrics>
+      <Layer id="road-edge" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }} paint={{ 'line-width': 8, 'line-gradient': drawn(part, color.card) }} />
+      <Layer id="road-line" type="line" layout={{ 'line-cap': 'round', 'line-join': 'round' }} paint={{ 'line-width': 4.5, 'line-gradient': drawn(part, color.cobalt) }} />
+    </GeoJSONSource>
   );
 }
 
@@ -113,7 +106,6 @@ const local = StyleSheet.create({
   frame: { height: 420, borderRadius: radius.card, overflow: 'hidden', backgroundColor: color.track },
   map: { flex: 1 },
   pin: { width: 48, height: 48, alignItems: 'center', justifyContent: 'flex-end' },
-  van: { width: 124, height: 58, alignItems: 'center', justifyContent: 'flex-end' },
   replay: { position: 'absolute', left: space.s, top: space.s },
   zoom: { position: 'absolute', right: space.s, top: space.s, gap: space.s },
   zoomButton: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },

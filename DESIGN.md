@@ -115,7 +115,7 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 - **Place photos** are real and credited on the About page. All 37 have one. A new place without a photo shows an object, never a scene of a different place.
 
 ### Motion
-Pages slide in, tabs shift, rows rise a little as they arrive, objects drift in and stand on the sheet, and totals roll. On Preview route a van drives the day's stops along real roads, drawing the line behind it. Everything stops when the phone asks for reduced motion.
+Pages slide in, tabs shift, rows rise a little as they arrive, objects drift in and stand on the sheet, and totals roll. On Preview route the real road through the day's stops draws itself as one line. Everything stops when the phone asks for reduced motion.
 
 ## Do's and Don'ts
 

@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { placeById } from '@/data/places';
 import { dayTitle } from '@/lib/dates';
 import { openRoute } from '@/lib/maps';
-import { roughKm } from '@/lib/plan';
+import { roadKm } from '@/lib/route';
 import { Screen } from '@/menu';
 import { PlaceMap } from '@/place-map';
 import { useTrip } from '@/store';
@@ -20,12 +20,12 @@ export default function RoutePage() {
   const stops = trip.days[index] ?? [];
   const placed = stops.flatMap((x) => (x.placeId && placeById[x.placeId]) || []);
   const onMap = [...new Set(placed)];
-  const km = roughKm(placed.map((p) => p.id));
+  const km = roadKm(placed.map((p) => p.id));
   return (
     <Screen object="map" title={t.tour.preview} subtitle={dayTitle(trip.dates, index) || t.tour.day(index + 1)} action={<Button kind="main" label={t.tour.route} disabled={!stops.length} onPress={() => openRoute(stops)} />}>
       {onMap.length ? <PlaceMap shown={onMap} route={placed.map((p) => p.id)} picked={picked} onPick={setPicked} /> : null}
       {picked && placeById[picked] ? <Text accessibilityLiveRegion="polite" style={type.label}>{`${placeById[picked].name}, ${placeById[picked].area}`}</Text> : null}
-      {km ? <Panel label={t.distance.guess} amount={km} show={t.distance.result} note={t.distance.note} /> : null}
+      {km ? <Panel label={t.distance.byRoad} amount={km} show={t.distance.result} note={t.distance.note} /> : null}
       <View style={s.list}>
         {stops.map((stop, i) => <Row key={stop.id} name={String(i + 1)} label={stop.name} detail={stop.time || undefined} />)}
       </View>

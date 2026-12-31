@@ -22,17 +22,6 @@ export function readPlan(days: unknown, count: number): Plan | null {
   return plan.every((stops) => stops.length) ? { days: plan } : null;
 }
 
-/** Road distance to the nearest 10 km, guessed from the map: Sri Lankan roads are roughly 1.4 times the straight line. */
-export function roughKm(ids: string[]): number {
-  let km = 0;
-  for (let i = 1; i < ids.length; i++) {
-    const a = byId.get(ids[i - 1])!;
-    const b = byId.get(ids[i])!;
-    km += Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180)) * 111 * 1.4;
-  }
-  return Math.round(km / 10) * 10;
-}
-
 /** Puts the plan after the stops each day already has, leaving out places that are in the tour. */
 export function addPlan(days: Stop[][], plan: Plan, now = Date.now()): Stop[][] {
   const have = new Set(days.flat().map((x) => x.placeId));

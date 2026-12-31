@@ -29,7 +29,7 @@ One place for a Sri Lankan group trip: local places, collection money, shared ex
 | People | Add people by name, mark them going, maybe or not going, and count heads when boarding |
 | Money | See what you owe first, then plan a budget, record money collected and expenses, and see who pays whom |
 | Tour | Build a day-by-day tour, with one day for each trip date, from the places or your own stops. Reorder it, preview the route, and open it in Google Maps |
-| Tools | Work out fuel cost, split a bill, and estimate the distance between two places, with or without a trip |
+| Tools | Work out fuel cost, split a bill, and see the road distance between two places, with or without a trip |
 | Group extras | Shared and personal packing lists, pinned notices, one emergency contact, and a trip plan to check and share as a message |
 | Settings | Set your name and the usual fuel prices |
 

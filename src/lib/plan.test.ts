@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addPlan, readPlan, roughKm } from './plan.ts';
+import { addPlan, readPlan } from './plan.ts';
 
 const stop = (id: string) => ({ id, why: 'x' });
 
@@ -18,10 +18,4 @@ test('adding a plan keeps existing stops, skips repeats and gives every stop its
   assert.deepEqual(days.map((d) => d.map((x) => x.placeId ?? x.name)), [["Kamal's house", 'kandy', 'peradeniya'], ['ella', 'ravana']]);
   assert.equal(new Set(days.flat().map((x) => x.id)).size, 5);
   assert.equal(addPlan([[], [], [mine]], { days: [[stop('ella')]] }).length, 3);
-});
-
-test('rough distances are close to the real road', () => {
-  const km = roughKm(['gangaramaya', 'kandy']); // about 115 km by road
-  assert.ok(km >= 100 && km <= 150, `${km}`);
-  assert.equal(roughKm(['kandy']), 0);
 });
