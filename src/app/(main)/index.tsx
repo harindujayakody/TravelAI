@@ -14,7 +14,7 @@ import { Problem, s, Section, Tile, useReload } from '@/ui';
 
 // The most recognisable places first.
 const first = ['sigiriya', 'galle', 'mirissa'];
-const shown = [...first.map((id) => placeById[id]), ...withPhoto.filter((p) => !first.includes(p.id))];
+const shown = [...first.map((id) => placeById[id]), ...withPhoto.filter((p) => !first.includes(p.id))].slice(0, 10);
 
 export default function Home() {
   const { trips } = useStore();

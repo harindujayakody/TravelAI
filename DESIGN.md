@@ -112,7 +112,7 @@ All shared parts are in `src/ui.tsx`. Use them before making a new one.
 
 ### Pictures
 - **3D objects** are in `assets/objects` and listed in `src/objects.tsx`. They are fuzzy felt characters supplied by the owner. The Ella, Sigiriya and Galle scenes stay realistic, because they show real places. The dagoba has no face and stands only for Buddhist places.
-- **Place photos** are real and credited on the About page. A place without a photo shows an object, never a scene of a different place.
+- **Place photos** are real and credited on the About page. All 37 have one. A new place without a photo shows an object, never a scene of a different place.
 
 ### Motion
 Pages slide in, tabs shift, rows rise a little as they arrive, totals roll, and the Home scene floats. Everything stops when the phone asks for reduced motion.

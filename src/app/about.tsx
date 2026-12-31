@@ -27,7 +27,7 @@ export default function About() {
         <View style={s.list}>
           {photoCredits.map((p) => (
             <View key={p.placeId} style={s.row}>
-              <Image source={placeById[p.placeId].photo} style={{ width: 64, height: 64, borderRadius: 12 }} accessible={false} />
+              <Image source={placeById[p.placeId].photo} resizeMethod="resize" style={{ width: 64, height: 64, borderRadius: 12 }} accessible={false} />
               <View style={s.fill}>
                 <Text style={type.label}>{placeById[p.placeId].name}</Text>
                 <Text style={[type.small, { lineHeight: 26 }]}>{p.by}, {link(p.licence, p.terms)}, {link(t.about.source, p.source)}</Text>

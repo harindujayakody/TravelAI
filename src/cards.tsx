@@ -7,7 +7,7 @@ import { smooth, Touch } from '@/motion';
 import { objectFor, Thing } from '@/objects';
 import { t } from '@/strings';
 import { color, radius, space, type } from '@/theme';
-import { Icon, s } from '@/ui';
+import { Button, Icon, s } from '@/ui';
 
 /** Darkens the foot of a picture so white words on it can be read. */
 const Fade = () => (
@@ -26,7 +26,7 @@ const Fade = () => (
 export function Picture({ place, height, size = 96, children }: { place?: Place; height: number; size?: number; children?: ReactNode }) {
   return (
     <View style={[local.picture, { height }]}>
-      {place?.photo ? <Image source={place.photo} resizeMode="cover" style={local.photo} accessible={false} /> : <View style={local.object}><Thing name={objectFor(place)} size={size} /></View>}
+      {place?.photo ? <Image source={place.photo} resizeMode="cover" resizeMethod="resize" style={local.photo} accessible={false} /> : <View style={local.object}><Thing name={objectFor(place)} size={size} /></View>}
       {children}
     </View>
   );
@@ -38,7 +38,7 @@ export function PlaceCard({ place, width, height = 176 }: { place: Place; width:
       <Picture place={place} height={height}>
         {place.photo ? <Fade /> : null}
         <View style={local.words}>
-          <Text numberOfLines={2} style={[type.title, s.onDark]}>{place.name}</Text>
+          <Text numberOfLines={3} style={[type.title, s.onDark]}>{place.name}</Text>
           <Text numberOfLines={1} style={[type.small, s.onDark]}>{place.area}</Text>
         </View>
       </Picture>
@@ -49,6 +49,7 @@ export function PlaceCard({ place, width, height = 176 }: { place: Place; width:
 /** A trip's picture with a grid to change it. `extra` is a place that is not in the usual set. */
 export function Cover({ value, extra, onChange }: { value: string; extra?: Place; onChange: (id: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(10);
   const half = useHalf();
   const all = extra && !withPhoto.includes(extra) ? [extra, ...withPhoto] : withPhoto;
   return (
@@ -64,7 +65,7 @@ export function Cover({ value, extra, onChange }: { value: string; extra?: Place
       </Touch>
       {open ? (
         <View style={s.grid} accessibilityRole="radiogroup" accessibilityLabel={t.trips.picture}>
-          {all.map((p) => {
+          {all.slice(0, count).map((p) => {
             const on = p.id === value;
             return (
               <Touch key={p.id} accessibilityRole="radio" accessibilityLabel={p.name} accessibilityState={{ checked: on }} aria-checked={on} onPress={() => onChange(p.id)} style={{ width: half }}>
@@ -78,6 +79,7 @@ export function Cover({ value, extra, onChange }: { value: string; extra?: Place
           })}
         </View>
       ) : null}
+      {open && all.length > count ? <Button label={t.places.moreOf(all.length - count)} onPress={() => setCount(count + 10)} /> : null}
     </>
   );
 }

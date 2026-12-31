@@ -120,7 +120,7 @@ export const t = {
     art: 'Pictures',
     artText: 'The small 3D objects and scenes are made-up art, not photos. Place photos are real and credited below.',
     photos: 'Photos',
-    photosText: 'From Wikimedia Commons, made smaller. The bridge photo is also cropped.',
+    photosText: 'From Wikimedia Commons, made smaller. The Nine Arches Bridge and Wilpattu photos are also cropped.',
     source: 'source',
   },
   dates: {
