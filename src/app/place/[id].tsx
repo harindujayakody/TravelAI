@@ -32,7 +32,7 @@ export default function PlacePage() {
 
   return (
     <Screen
-      object={objectFor(place)}
+      object={place.photo ? undefined : objectFor(place)}
       title={place.name}
       subtitle={`${place.area} · ${t.places.kind[place.kind]}`}
       action={tripId && trip ? (
